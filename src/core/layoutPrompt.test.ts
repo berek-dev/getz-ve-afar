@@ -18,13 +18,13 @@ test('the prompt carries the BOQ, the current layout and earlier changes, never 
   assert.match(p, /CURRENT LAYOUT:\n\{"version":1,"title":"x","members":\[\]\}/);
   assert.match(p, /Changes already applied, oldest first:\n- להגביה/);
   assert.match(p, /REQUEST \(Hebrew\):\nמילוי כל 10 ס״מ/);
-  assert.doesNotMatch(p, /Notes:|An image is attached/);
+  assert.doesNotMatch(p, /Notes:|A drawing is attached/);
 });
 
 test('a new design has a description instead of a current layout', () => {
   const p = buildLayoutPrompt({ request: 'שער הזזה', hasImage: true });
   assert.match(p, /DESCRIPTION \(Hebrew\):\nשער הזזה/);
-  assert.match(p, /An image is attached/);
+  assert.match(p, /A drawing is attached/);
   assert.doesNotMatch(p, /CURRENT LAYOUT|BILL OF QUANTITIES/);
 });
 

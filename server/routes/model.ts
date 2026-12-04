@@ -183,11 +183,12 @@ export function registerModel(app: App): void {
     const body = await c.req.json<{ request?: unknown; mode?: unknown; image?: { mime?: unknown; data?: unknown } | null }>();
     const request = typeof body.request === 'string' ? body.request.trim().slice(0, 2000) : '';
     if (request.length < 3) return c.json({ error: 'text_too_short' }, 400);
+    // A photo or sketch, or a plan as a PDF
     const image =
-      body.image && typeof body.image.data === 'string' && typeof body.image.mime === 'string' && IMAGE_TYPES.includes(body.image.mime)
+      body.image && typeof body.image.data === 'string' && typeof body.image.mime === 'string' && SKETCH_TYPES.includes(body.image.mime)
         ? { mimeType: body.image.mime, data: body.image.data }
         : null;
-    if (image && image.data.length > MAX_IMAGE_CHARS) return c.json({ error: 'image_too_large' }, 400);
+    if (image && image.data.length > (image.mimeType === 'application/pdf' ? MAX_SKETCH_CHARS : MAX_IMAGE_CHARS)) return c.json({ error: 'image_too_large' }, 400);
 
     const db = c.env.DB;
     const job = await jobExists(db, jobId);

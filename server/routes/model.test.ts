@@ -170,9 +170,12 @@ test('a 3D build streams its result and records the run', async () => {
   delete (layout as { design?: unknown }).design;
   const google = fakeGemini([JSON.stringify(layout)]);
   try {
-    const res = await api.call('POST', '/jobs/1/model/ai', { request: 'במה עם מדרגות', mode: 'new' });
+    // With the engineer's plan attached as a PDF: it goes to Google as it is
+    const plan = { mime: 'application/pdf', data: 'JVBERi0'.padEnd(2000, 'A') };
+    const res = await api.call('POST', '/jobs/1/model/ai', { request: 'במה עם מדרגות', mode: 'new', image: plan });
     const last = await lastEvent(res);
     assert.equal((last.history as { source: string }[])[0].source, 'ai');
+    assert.ok(google.calls[0].body.includes('application/pdf') && google.calls[0].body.includes('A drawing is attached'));
     const run = db.sqlite.prepare('SELECT status, model_id FROM model_runs').get() as { status: string; model_id: number };
     assert.equal(run.status, 'done');
     assert.ok(run.model_id > 0);

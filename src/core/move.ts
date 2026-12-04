@@ -76,13 +76,16 @@ function dropVacated(before: Design, after: Design): Design {
   return d;
 }
 
-/** Puts each end at its position (whole mm), adding grid lines where needed; checks the element still makes sense */
-function place(design: Design, el: Element, ends: End[], targets: Vec3[]): Result {
-  const r = placeOn(design, el, ends, targets);
+/**
+ * Puts each end at its position (whole mm), adding grid lines where needed; checks the element still makes sense.
+ * `exact` positions were worked out, not dragged by eye: the lines they add are measured.
+ */
+function place(design: Design, el: Element, ends: End[], targets: Vec3[], exact = false): Result {
+  const r = placeOn(design, el, ends, targets, exact);
   return 'design' in r ? { design: dropVacated(design, r.design) } : r;
 }
 
-function placeOn(design: Design, el: Element, ends: End[], targets: Vec3[]): Result {
+function placeOn(design: Design, el: Element, ends: End[], targets: Vec3[], exact: boolean): Result {
   if (ends.length === 0) return { error: 'החלק לא נמצא.' };
   let d = design;
   const pos = targets.map((t) => t.map(Math.round) as Vec3);
@@ -92,10 +95,10 @@ function placeOn(design: Design, el: Element, ends: End[], targets: Vec3[]): Res
     if (min < 0) {
       if (axis === 'y') return { error: 'אי אפשר לרדת מתחת לקרקע.' };
       // A line before the first: the grid starts there now, so every position moves along by as much
-      d = insertGridLine(d, axis, min).design;
+      d = insertGridLine(d, axis, min, exact).design;
       for (const p of pos) p[k] -= min;
     }
-    for (const p of pos) d = insertGridLine(d, axis, p[k]).design;
+    for (const p of pos) d = insertGridLine(d, axis, p[k], exact).design;
   }
   const lines = { x: gridLines(d.grid.x), y: gridLines(d.grid.y), z: gridLines(d.grid.z) };
   const nodes: DesignNode[] = [];
@@ -207,6 +210,74 @@ export function rotateElement(design: Design, el: Element, axes: { u: GridAxis; 
     first ??= r;
   }
   return first ?? { error: 'אין מקום לסובב כאן.' };
+}
+
+/**
+ * A member as it lies in a view: its two ends along the view's axes (mm) and its angle to the view's horizontal as
+ * seen on screen (0 to 90 degrees). Null when the member doesn't lie in the view's plane (it crosses it).
+ */
+export function memberInView(design: Design, id: string, axes: { u: GridAxis; v: GridAxis }): { a: [number, number]; b: [number, number]; deg: number; length: number } | null {
+  const m = design.members.find((x) => x.id === id);
+  if (!m) return null;
+  const pa = nodePosition(design.grid, m.a);
+  const pb = nodePosition(design.grid, m.b);
+  const p = AXES.find((x) => x !== axes.u && x !== axes.v) as GridAxis;
+  if (Math.abs(pa[IDX[p]] - pb[IDX[p]]) > 0.5) return null;
+  const [ui, vi] = [IDX[axes.u], IDX[axes.v]];
+  const du = pb[ui] - pa[ui];
+  const dv = pb[vi] - pa[vi];
+  return { a: [pa[ui], pa[vi]], b: [pb[ui], pb[vi]], deg: (Math.atan2(Math.abs(dv), Math.abs(du)) * 180) / Math.PI, length: Math.hypot(du, dv) };
+}
+
+/** The end a member turns about unless Yaal picks the other: the lower one standing up, else its first */
+export function defaultPivot(design: Design, id: string, axes: { u: GridAxis; v: GridAxis }): 'a' | 'b' {
+  const seen = memberInView(design, id, axes);
+  if (!seen || axes.v !== 'y') return 'a';
+  return seen.b[1] < seen.a[1] - 0.5 ? 'b' : 'a';
+}
+
+/**
+ * Turns a member by any angle in the plane of a view, about one of its ends: `deg` counterclockwise as the screen
+ * shows it. It keeps its length; its other end gets grid lines of its own where it lands (measured, since they are
+ * worked out). Only straight members turn freely: everything else turns a quarter at a time (`rotateElement`).
+ */
+export function turnMember(design: Design, id: string, axes: { u: GridAxis; v: GridAxis }, pivot: 'a' | 'b', deg: number): Result {
+  const seen = memberInView(design, id, axes);
+  if (!seen) return { error: 'החלק לא שוכב במבט הזה. עוברים למבט שבו רואים אותו לאורכו.' };
+  if (!Number.isFinite(deg) || Math.abs(deg) < 0.05) return { design };
+  const el: Element = { kind: 'member', id };
+  const ends = endsOf(design, el);
+  const at = ends.map((e) => nodePosition(design.grid, nodeAt(design, e)));
+  const [pi, si] = pivot === 'a' ? [0, 1] : [1, 0];
+  const [ui, vi] = [IDX[axes.u], IDX[axes.v]];
+  // On screen v points up in the front and side views and down in plan
+  const phi = ((axes.v === 'y' ? deg : -deg) * Math.PI) / 180;
+  const du = at[si][ui] - at[pi][ui];
+  const dv = at[si][vi] - at[pi][vi];
+  const swung: Vec3 = [at[si][0], at[si][1], at[si][2]];
+  swung[ui] = at[pi][ui] + du * Math.cos(phi) - dv * Math.sin(phi);
+  swung[vi] = at[pi][vi] + du * Math.sin(phi) + dv * Math.cos(phi);
+  const targets = [...at];
+  targets[si] = swung;
+  return place(design, el, ends, targets, true);
+}
+
+/**
+ * The turn (degrees, counterclockwise on screen) that brings a member from where it lies to `deg` from the view's
+ * horizontal, swinging its free end the shorter way, with the pivot end staying. `deg` 0 to 180: past 90 it leans
+ * the other way.
+ */
+export function turnToAngle(design: Design, id: string, axes: { u: GridAxis; v: GridAxis }, pivot: 'a' | 'b', deg: number): number | null {
+  const seen = memberInView(design, id, axes);
+  if (!seen) return null;
+  const [p, q] = pivot === 'a' ? [seen.a, seen.b] : [seen.b, seen.a];
+  const sign = axes.v === 'y' ? 1 : -1; // screen counterclockwise in the view's own axes
+  const now = (Math.atan2(sign * (q[1] - p[1]), q[0] - p[0]) * 180) / Math.PI;
+  // The free end may point right or left of the pivot: aim for the angle on the side it is on now
+  const right = Math.abs(now) <= 90;
+  const goals = right ? [deg, -deg] : [180 - deg, -(180 - deg)];
+  const turns = goals.map((g) => ((((g - now) % 360) + 540) % 360) - 180);
+  return turns.reduce((best, t) => (Math.abs(t) < Math.abs(best) ? t : best));
 }
 
 /** A turned plate's slope: turned with it in plan, gone when the plate is no longer level */

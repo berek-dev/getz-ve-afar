@@ -9,7 +9,7 @@ import { fmtNum } from '../lib/format.ts';
 import { Icon } from './Icon.tsx';
 import { toast } from './Toast.tsx';
 import { DeleteButton } from './JobMoneySection.tsx';
-import { appendText, useDictation } from '../lib/speech.ts';
+import { appendText, dictationLabel, useDictation } from '../lib/speech.ts';
 
 /** Save this job's lines as a template. */
 export function SaveTemplateForm({ job, onDone }: { job: JobDetail; onDone: () => void }) {
@@ -273,7 +273,7 @@ export function AiDraft({ job, elements, onAdded }: { job: JobDetail; elements: 
           }`}
         >
           <Icon name="mic" size={20} />
-          {mic.listening ? 'מקשיב... לחץ לסיום' : 'הכתבה'}
+          {dictationLabel(mic)}
         </button>
       )}
       <p className="text-sm text-faint">הטקסט והמחירון נשלחים לשירות של Google. בלי שמות וטלפונים של לקוחות.</p>

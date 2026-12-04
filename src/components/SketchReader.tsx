@@ -1,5 +1,5 @@
 /**
- * Building from a sketch: a photo of a hand drawing, a tablet drawing or a PDF goes to Gemini, which reads it into
+ * Building from a drawing: a professional plan (PDF), a tablet drawing or a photo of a hand sketch goes to Gemini, which reads it into
  * the builder's grid and parts; or Yaal's own AI app reads it (copy the instructions, paste the answer back).
  * Nothing is saved here: the builder opens the reading as a draft to check and correct.
  */
@@ -29,7 +29,7 @@ export function SketchReader({ job, onRead }: { job: JobDetail; onRead: (design:
     if (!f) return;
     try {
       if (f.type === 'application/pdf') {
-        if (f.size > MAX_PDF_BYTES) return toast('ה־PDF גדול מ־10 מגה. אפשר לצלם את הדף במקום.');
+        if (f.size > MAX_PDF_BYTES) return toast('ה־PDF גדול מ־10 מגה. שומרים רק את הדף של הפריט (הדפסה ל־PDF של דף אחד), או מצלמים אותו.');
         setFile({ name: f.name, blob: f, preview: null });
       } else {
         // Sketch text needs detail: keep up to 2,000 px on the long side
@@ -37,7 +37,7 @@ export function SketchReader({ job, onRead }: { job: JobDetail; onRead: (design:
         setFile({ name: f.name, blob, preview: URL.createObjectURL(blob) });
       }
     } catch {
-      toast('לא הצלחתי לפתוח את הקובץ. אפשר תמונה או PDF.');
+      toast('לא הצלחתי לפתוח את הקובץ. אפשר PDF או תמונה.');
     }
   };
 
@@ -61,7 +61,7 @@ export function SketchReader({ job, onRead }: { job: JobDetail; onRead: (design:
 
   const copyInstructions = () =>
     void navigator.clipboard.writeText(buildDesignPrompt({ job, note })).then(
-      () => toast('ההנחיות הועתקו. מדביקים באפליקציה, מצרפים את הסקיצה, ומדביקים כאן את התשובה.'),
+      () => toast('ההנחיות הועתקו. מדביקים באפליקציה, מצרפים את השרטוט, ומדביקים כאן את התשובה.'),
       () => toast('לא הצלחתי להעתיק'),
     );
 
@@ -76,11 +76,11 @@ export function SketchReader({ job, onRead }: { job: JobDetail; onRead: (design:
 
   return (
     <div className="space-y-4">
-      <p className="text-[0.9rem] text-muted">צילום של שרטוט ביד, שרטוט מהטאבלט או PDF. המידות שכתובות עליו נכנסות לרשת, ומה שלא נקרא יופיע כהערה.</p>
+      <p className="text-[0.9rem] text-muted">תוכנית של מהנדס או אדריכל (PDF), שרטוט מהטאבלט או צילום של סקיצה. המידות שעליה נכנסות לרשת, ומה שלא נקרא יופיע כהערה.</p>
       <input ref={input} type="file" accept="image/*,application/pdf" className="hidden" onChange={(e) => void pick(e.target.files?.[0])} />
       {file ? (
         <div className="flex items-center gap-3 rounded-md border border-line p-2">
-          {file.preview ? <img src={file.preview} alt="" className="h-16 w-16 rounded object-cover" /> : <Icon name="receipt" size={28} />}
+          {file.preview ? <img src={file.preview} alt="" className="h-16 w-16 rounded object-cover" /> : <span className="grid h-16 w-16 place-items-center rounded bg-sunken text-[0.85rem] font-semibold text-muted">PDF</span>}
           <span dir="ltr" className="min-w-0 flex-1 truncate text-end text-[0.9rem]">
             {file.name}
           </span>
@@ -91,21 +91,21 @@ export function SketchReader({ job, onRead }: { job: JobDetail; onRead: (design:
       ) : (
         <button type="button" onClick={() => input.current?.click()} className="btn-secondary w-full">
           <Icon name="camera" size={20} />
-          צילום או קובץ
+          PDF, צילום או קובץ
         </button>
       )}
       <textarea
         className="field min-h-20"
         value={note}
         onChange={(e) => setNote(e.target.value)}
-        placeholder="הערה (לא חובה): מה זה, ומידות שלא כתובות"
-        aria-label="הערה לסקיצה"
+        placeholder={file && !file.preview ? 'הערה (לא חובה): איזה פריט ובאיזה דף, ומידות שלא כתובות' : 'הערה (לא חובה): מה זה, ומידות שלא כתובות'}
+        aria-label="הערה לשרטוט"
       />
       {ai && (
         <div className="flex gap-2">
           <button type="button" onClick={() => void read()} disabled={!file || busy} className="btn-primary flex-1 disabled:opacity-50">
             <Icon name="sparkles" />
-            {busy ? 'קורא את הסקיצה...' : 'לקרוא את הסקיצה'}
+            {busy ? 'קורא את השרטוט...' : file && !file.preview ? 'לקרוא את התוכנית' : 'לקרוא את השרטוט'}
           </button>
           {busy && (
             <button type="button" onClick={() => abort.current?.abort()} className="btn-secondary px-4">

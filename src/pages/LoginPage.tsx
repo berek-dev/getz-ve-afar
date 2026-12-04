@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { api, errorMessage } from '../lib/api.ts';
 import { Icon } from '../components/Icon.tsx';
+import { APP_NAME, APP_TAGLINE } from '../core/appName.ts';
 
 export function LoginPage({ onLoggedIn }: { onLoggedIn: () => void }) {
   const [password, setPassword] = useState('');
@@ -30,8 +31,8 @@ export function LoginPage({ onLoggedIn }: { onLoggedIn: () => void }) {
       <main className="flex flex-1 items-center justify-center px-6 pb-[env(safe-area-inset-bottom)]">
         <form onSubmit={submit} className="w-full max-w-sm">
           <img src="/icons/icon-192.png" alt="" className="h-16 w-16 rounded-[14px]" />
-          <h1 className="mt-5 text-[2rem] font-bold leading-tight">גץ ועפר</h1>
-          <p className="mt-2 text-lg text-muted">מסגרות, ריתוך ועבודות עפר</p>
+          <h1 className="mt-5 text-[2rem] font-bold leading-tight">{APP_NAME}</h1>
+          <p className="mt-2 text-lg text-muted">{APP_TAGLINE}</p>
 
           <label className="mt-10 block">
             <span className="mb-1.5 block font-semibold">סיסמה</span>

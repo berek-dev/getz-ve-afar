@@ -132,7 +132,9 @@ export function buildLayoutPrompt(input: LayoutPromptInput): string {
     parts.push(`DESCRIPTION (Hebrew):\n${input.request}`);
   }
   if (input.hasImage) {
-    parts.push('An image is attached: a photo or a hand sketch of the work. Follow its design and proportions; measurements in the text win.');
+    parts.push(
+      'A drawing is attached: a photo, a hand sketch, or a professional plan (PDF) of the work. Follow its design and proportions and the dimensions written on it (CAD plans are in mm, levels like +2.40 in metres); measurements in the text win.',
+    );
   }
   parts.push('Reply with the complete layout as ONE JSON object, nothing else.');
   return parts.join('\n\n');

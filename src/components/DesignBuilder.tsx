@@ -31,7 +31,7 @@ import {
   readDesign,
   removeBlock,
   removeInfill,
-  removeLastBay,
+  removeSpacing,
   removeMember,
   removePlate,
   removeWall,
@@ -63,13 +63,15 @@ import { Icon } from './Icon.tsx';
 import { Sheet } from './Sheet.tsx';
 import { useCanvasGestures } from './canvasGestures.ts';
 import { SketchReader } from './SketchReader.tsx';
+import { BuilderHelp } from './BuilderHelp.tsx';
+import type { HelpTopic } from './BuilderHelp.tsx';
 import { PAD_W, SketchPad } from './SketchPad.tsx';
 import { SKETCH_PAGE_MM, sketchToDesign } from '../core/sketch.ts';
 import { designFromLayout } from '../core/fromLayout.ts';
 import { DEFAULT_STRENGTH, checkStrength } from '../core/strength.ts';
 import type { StrengthSettings } from '../core/strength.ts';
 import { StrengthPanel } from './StrengthPanel.tsx';
-import { centerBetween, elementPoints, moveElement, rollMatters, rollMember, rotateElement, snapDelta, snapTo, stepDelta } from '../core/move.ts';
+import { centerBetween, defaultPivot, elementPoints, memberInView, moveElement, rollMatters, rollMember, rotateElement, snapDelta, snapTo, stepDelta, turnMember, turnToAngle } from '../core/move.ts';
 import type { SketchLine } from '../core/sketch.ts';
 import { classifyStroke, penSegment, scribbleTarget } from '../core/pen.ts';
 import type { P2 } from '../core/pen.ts';
@@ -109,7 +111,14 @@ const partsLine = (pieces: number, plates: number, sheets = 0) =>
   ]
     .filter(Boolean)
     .join(', ');
-type SheetState = { kind: 'grid' } | { kind: 'profile' } | { kind: 'blocks' } | { kind: 'sketch' } | { kind: 'dim'; axis: GridAxis; index: number } | null;
+type SheetState =
+  | { kind: 'grid' }
+  | { kind: 'profile' }
+  | { kind: 'blocks' }
+  | { kind: 'sketch' }
+  | { kind: 'dim'; axis: GridAxis; index: number }
+  | { kind: 'help'; topic: HelpTopic | null }
+  | null;
 
 const AXIS_I: Record<GridAxis, 0 | 1 | 2> = { x: 0, y: 1, z: 2 };
 /** For each 2D view: the axis across the screen, the axis up/down the screen, and the axis the view looks along */
@@ -196,9 +205,12 @@ export function DesignBuilder({
   const [moving, setMovingState] = useState<Selected>(null);
   // While moving, a tap picks a piece to snap to, or the two to centre between (the first one kept meanwhile)
   const [picking, setPicking] = useState<{ mode: 'snap' } | { mode: 'center'; first: Selected } | null>(null);
+  // The end a moving member turns about, when Yaal picked one (otherwise its lower end, `defaultPivot`)
+  const [pivotPick, setPivotPick] = useState<'a' | 'b' | null>(null);
   const setMoving = (s: Selected) => {
     setMovingState(s);
     setPicking(null);
+    setPivotPick(null);
   };
   // The strength check: its sheet, colours in the 3D view, and the loads it assumes (kept for every job)
   const [checking, setChecking] = useState(false);
@@ -519,6 +531,15 @@ export function DesignBuilder({
    * they always turn in plan: stairs or a gate facing another way.
    */
   const rotate = (s: NonNullable<Selected>) => {
+    if (s.kind === 'member' && axes && turnable) {
+      // A member turns about its pivot end; clockwise on screen, or the other way if that leaves the grid
+      const cw = turnMember(design, s.id, axes, pivot, -90);
+      const r = 'design' in cw ? cw : turnMember(design, s.id, axes, pivot, 90);
+      if ('error' in r) return toast(r.error);
+      setPivotPick(pivot);
+      change(r.design);
+      return toast(`סובב 90 מעלות ב${VIEW_LABELS[view.kind]}`);
+    }
     const kind = s.kind === 'block' || !FLAT(view.kind) ? 'plan' : view.kind;
     const r = rotateElement(design, s, VIEW_AXES[kind]);
     if ('error' in r) return toast(r.error);
@@ -526,6 +547,32 @@ export function DesignBuilder({
     toast(`סובב 90 מעלות ב${VIEW_LABELS[kind]}`);
   };
   const guessed = guessCount(design);
+  /** Deletes a segment of the grid: its two lines become one, and what stood only inside it goes */
+  const deleteSpacing = (axis: GridAxis, index: number) => {
+    const { design: next, removed } = removeSpacing(design, axis, index);
+    if (next === design) return;
+    change(next);
+    setSheet(null);
+    setSelected(null);
+    toast(removed === 0 ? 'המקטע נמחק. אפשר לבטל.' : removed === 1 ? 'המקטע נמחק, ואיתו חלק אחד שעמד רק בו. אפשר לבטל.' : `המקטע נמחק, ואיתו ${removed} חלקים שעמדו רק בו. אפשר לבטל.`);
+  };
+  // A moving member that lies in this view turns freely: by its round end, or to a typed angle
+  const turnable = moving?.kind === 'member' && axes ? memberInView(design, moving.id, axes) : null;
+  const pivot: 'a' | 'b' = pivotPick ?? (moving?.kind === 'member' && axes ? defaultPivot(design, moving.id, axes) : 'a');
+  /** Turns the moving member by `deg` (counterclockwise on screen) about its pivot */
+  const turnBy = (deg: number) => {
+    if (moving?.kind !== 'member' || !axes) return;
+    const r = turnMember(design, moving.id, axes, pivot, deg);
+    if ('error' in r) return toast(r.error);
+    // The pivot stays where it was, even if the other end is now the lower one
+    setPivotPick(pivot);
+    change(r.design);
+  };
+  const turnTo = (deg: number) => {
+    if (moving?.kind !== 'member' || !axes) return;
+    const t = turnToAngle(design, moving.id, axes, pivot, deg);
+    if (t !== null) turnBy(t);
+  };
 
   const sel = selected;
   const selMember = sel?.kind === 'member' ? design.members.find((m) => m.id === sel.id) : undefined;
@@ -744,6 +791,13 @@ export function DesignBuilder({
               setSelected(s);
             }}
             moving={moving}
+            pivot={turnable ? pivot : null}
+            onTurn={turnBy}
+            onPivot={(end) => {
+              if (end === pivot) return toast('זה הקצה שהחלק מסתובב סביבו. גוררים את הקצה השני.');
+              setPivotPick(end);
+              toast('עכשיו החלק מסתובב סביב הקצה הזה.');
+            }}
             onDrag={(du, dv) => {
               const delta: Vec3 = [0, 0, 0];
               delta[AXIS_I[axes.u]] = du;
@@ -776,8 +830,9 @@ export function DesignBuilder({
       ) : moving && axes ? (
         <div className="mt-1.5 rounded-md bg-accent-soft px-3 py-2 text-[0.9rem]">
           <p>
+            <HelpLink onOpen={() => setSheet({ kind: 'help', topic: turnable ? 'turn' : 'move' })} />
             <span className="font-semibold">הזזה: </span>
-            גוררים את החלק באצבע, או בחצים קו אחד בכל פעם.
+            {turnable ? 'גוררים את החלק, או בחצים. לסיבוב: גוררים את הקצה העגול.' : 'גוררים את החלק באצבע, או בחצים קו אחד בכל פעם.'}
           </p>
           <div className="mt-2 flex items-center gap-1.5" dir="ltr">
             {(
@@ -803,6 +858,7 @@ export function DesignBuilder({
               סיום
             </button>
           </div>
+          {turnable && <AngleRow key={`${moving.id}-${pivot}-${Math.round(turnable.deg * 10)}`} deg={turnable.deg} onSet={turnTo} />}
           <div className="mt-2 flex gap-2">
             <button type="button" onClick={() => setPicking({ mode: 'snap' })} className="btn-secondary min-h-11 flex-1 px-2 text-[0.9rem]">
               <Icon name="link" size={18} />
@@ -838,6 +894,7 @@ export function DesignBuilder({
       ) : (
         FLAT(view.kind) && (
           <p className="mt-1.5 px-1 text-[0.85rem] text-muted">
+            <HelpLink onOpen={() => setSheet({ kind: 'help', topic: null })} />
             {allGuessed(design)
               ? 'המידות בכתום מלא משוערות. כותבים מידה אחת שנמדדה, וכל השרטוט מתכוונן לפיה.'
               : draw === 'pen'
@@ -860,7 +917,7 @@ export function DesignBuilder({
           </button>
           <button type="button" onClick={() => setSheet({ kind: 'sketch' })} className="flex min-h-11 items-center justify-center gap-2 rounded-md border border-dashed border-line-strong px-2 text-[0.9rem] font-semibold">
             <Icon name="camera" size={18} />
-            מצילום סקיצה
+            מתוכנית PDF או צילום
           </button>
         </div>
       )}
@@ -1031,14 +1088,14 @@ export function DesignBuilder({
           />
         )}
       </Sheet>
-      <Sheet open={sheet?.kind === 'sketch'} onClose={() => setSheet(null)} title="לבנות מסקיצה">
+      <Sheet open={sheet?.kind === 'sketch'} onClose={() => setSheet(null)} title="לבנות מתוכנית או סקיצה">
         {sheet?.kind === 'sketch' && <SketchReader job={job} onRead={sketchRead} />}
       </Sheet>
       <Sheet open={sheet?.kind === 'blocks'} onClose={() => setSheet(null)} title="הוספה">
         <div className="space-y-2">
           <button type="button" onClick={() => setSheet({ kind: 'sketch' })} className="plate flex min-h-14 w-full flex-col items-start rounded-md px-3 py-2 text-start">
-            <span className="font-semibold">מסקיצה או PDF</span>
-            <span className="text-[0.85rem] text-muted">צילום של שרטוט ביד: הרשת, המידות והחלקים ממנו. מחליף את מה שמשורטט.</span>
+            <span className="font-semibold">מתוכנית PDF או סקיצה</span>
+            <span className="text-[0.85rem] text-muted">תוכנית של מהנדס, שרטוט מהטאבלט או צילום של סקיצה: הרשת, המידות והחלקים ממנה. מחליף את מה שמשורטט.</span>
           </button>
           {(['plate', 'sheet', 'wall'] as const).map((k) => (
             <button key={k} type="button" onClick={() => startBlock(k)} className="plate flex min-h-14 w-full flex-col items-start rounded-md px-3 py-2 text-start">
@@ -1063,19 +1120,33 @@ export function DesignBuilder({
           }}
         />
       </Sheet>
+      <Sheet open={sheet?.kind === 'help'} onClose={() => setSheet(null)} title="איך עושים?">
+        {sheet?.kind === 'help' && <BuilderHelp start={sheet.topic} />}
+      </Sheet>
       <Sheet open={sheet?.kind === 'grid'} onClose={() => setSheet(null)} title="רשת">
         <GridEditor design={design} onChange={change} />
       </Sheet>
-      <Sheet open={sheet?.kind === 'dim'} onClose={() => setSheet(null)} title={sheet?.kind === 'dim' ? `${AXIS_LABELS[sheet.axis]}: שדה ${sheet.index + 1}` : ''}>
+      <Sheet open={sheet?.kind === 'dim'} onClose={() => setSheet(null)} title={sheet?.kind === 'dim' ? `${AXIS_LABELS[sheet.axis]}: מקטע ${sheet.index + 1}` : ''}>
         {sheet?.kind === 'dim' && (
-          <NumberEditor
-            key={`${sheet.axis}${sheet.index}`}
-            value={design.grid[sheet.axis][sheet.index]}
-            onDone={(v) => {
-              change(setSpacing(design, sheet.axis, sheet.index, v));
-              setSheet(null);
-            }}
-          />
+          <div className="space-y-3">
+            <NumberEditor
+              key={`${sheet.axis}${sheet.index}`}
+              value={design.grid[sheet.axis][sheet.index]}
+              onDone={(v) => {
+                change(setSpacing(design, sheet.axis, sheet.index, v));
+                setSheet(null);
+              }}
+            />
+            {(sheet.axis === 'z' || design.grid[sheet.axis].length > 1) && (
+              <>
+                <button type="button" onClick={() => deleteSpacing(sheet.axis, sheet.index)} className="btn-secondary w-full text-danger">
+                  <Icon name="trash" size={18} />
+                  מחק את המקטע
+                </button>
+                <p className="text-center text-[0.85rem] text-muted">שני הקווים שלו מתאחדים, ומה שמעבר לו מתקרב.</p>
+              </>
+            )}
+          </div>
         )}
       </Sheet>
     </div>
@@ -1103,6 +1174,9 @@ function GridCanvas({
   onPenLine,
   onErase,
   moving,
+  pivot,
+  onTurn,
+  onPivot,
   onDrag,
 }: {
   design: Design;
@@ -1121,6 +1195,12 @@ function GridCanvas({
   onErase: (s: Selected) => void;
   /** A piece being moved: one finger drags it (snapping onto grid lines), and `onDrag` gets the move in mm */
   moving: Selected;
+  /** A moving member that can turn: the end it turns about (its other end is a round handle to drag) */
+  pivot: 'a' | 'b' | null;
+  /** A turn of the moving member, degrees counterclockwise on screen */
+  onTurn: (deg: number) => void;
+  /** A tap on one of the moving member's ends */
+  onPivot: (end: 'a' | 'b') => void;
   onDrag: (du: number, dv: number) => void;
 }) {
   const { grid } = design;
@@ -1165,12 +1245,58 @@ function GridCanvas({
     const rawV = (up ? a.y - b.y : b.y - a.y) / k;
     return { u: snapDelta(design, moving, axes.u, rawU, tol), v: snapDelta(design, moving, axes.v, rawV, tol) };
   };
+  // Turning a member: its ends on screen, the one it turns about and the round one to drag
+  const seenMember = moving?.kind === 'member' && pivot ? memberInView(design, moving.id, axes) : null;
+  const handles = seenMember ? { a: { x: sx(seenMember.a[0]), y: sy(seenMember.a[1]) }, b: { x: sx(seenMember.b[0]), y: sy(seenMember.b[1]) } } : null;
+  const free: 'a' | 'b' = pivot === 'b' ? 'a' : 'b';
+  const handleAt = (p: P2): 'a' | 'b' | null => {
+    if (!handles) return null;
+    const r = 26 / zoomNow();
+    const near = (['a', 'b'] as const).filter((end) => Math.hypot(p.x - handles[end].x, p.y - handles[end].y) <= r);
+    // Both in reach (a short piece, zoomed out): the round one wins, it is the one to drag
+    return near.includes(free) ? free : (near[0] ?? null);
+  };
+  /** Dragging the round end: the turn so far, snapped to whole degrees and drawn to every 15 when within 3 */
+  const [spin, setSpin] = useState<{ turn: number; acute: number } | null>(null);
+  const spinOf = (points: P2[]) => {
+    if (!handles || !pivot) return null;
+    const P = handles[pivot];
+    const H = handles[free];
+    const C = points[points.length - 1];
+    const toDeg = (r: number) => (r * 180) / Math.PI;
+    const from = toDeg(Math.atan2(-(H.y - P.y), H.x - P.x));
+    let to = Math.round(toDeg(Math.atan2(-(C.y - P.y), C.x - P.x)));
+    const fifteen = Math.round(to / 15) * 15;
+    if (Math.abs(to - fifteen) <= 3) to = fifteen;
+    const turn = ((((to - from) % 360) + 540) % 360) - 180;
+    const t = ((to % 180) + 180) % 180;
+    return { turn, acute: t > 90 ? 180 - t : t };
+  };
+  const moved1 = (points: P2[]) => points.length > 0 && Math.hypot(points[points.length - 1].x - points[0].x, points[points.length - 1].y - points[0].y) * zoomNow() > 6;
   const dragging = moving
     ? {
-        onMove: (points: P2[]) => setDrag(dragOf(points)),
+        onMove: (points: P2[]) => {
+          // An empty stroke: it ended, or a second finger came down to pinch
+          if (points.length === 0) {
+            setSpin(null);
+            setDrag(null);
+            return;
+          }
+          // From the round end it turns; from anywhere else (the pivot end too) it moves
+          if (handleAt(points[0]) === free) setSpin(moved1(points) ? spinOf(points) : null);
+          else setDrag(dragOf(points));
+        },
         onEnd: (points: P2[]) => {
-          const d = dragOf(points);
+          setSpin(null);
           setDrag(null);
+          if (points.length === 0) return;
+          // (A tap on an end never gets here: it is a click on the end's own circle, below)
+          if (handleAt(points[0]) === free) {
+            const s = spinOf(points);
+            if (s && Math.abs(s.turn) >= 0.5) onTurn(s.turn);
+            return;
+          }
+          const d = dragOf(points);
           if (d && (d.u !== 0 || d.v !== 0)) onDrag(d.u, d.v);
         },
         fingers: true,
@@ -1287,8 +1413,13 @@ function GridCanvas({
   // An infill shows with the two members it hangs on
   const rails: string[] = selected?.kind === 'infill' ? (design.infills.find((f) => f.id === selected.id)?.between ?? []) : [];
   const isSelected = (id: string) => selected !== null && (id.split('#')[0] === selected.id || blockOf(id) === selected.id || rails.includes(id.split('#')[0]));
-  // While dragging, the piece is drawn where it would go
-  const shift = drag ? `translate(${drag.u * k} ${up ? -drag.v * k : drag.v * k})` : undefined;
+  // While dragging, the piece is drawn where it would go: moved, or turned about its pivot
+  const shift =
+    spin && handles && pivot
+      ? `rotate(${-spin.turn} ${handles[pivot].x} ${handles[pivot].y})`
+      : drag
+        ? `translate(${drag.u * k} ${up ? -drag.v * k : drag.v * k})`
+        : undefined;
   const moved = (id: string) => (isSelected(id) ? shift : undefined);
 
   const uChainY = M.top + vMax * k + 24;
@@ -1446,6 +1577,23 @@ function GridCanvas({
         }),
       )}
 
+      {/* a member that can turn: the end it turns about (filled) and the round end to drag (open) */}
+      {handles && pivot && (
+        <g>
+          <g pointerEvents="none">
+            <circle cx={handles[pivot].x} cy={handles[pivot].y} r={6 * z} className="fill-accent stroke-card" strokeWidth={2 * z} />
+            <g transform={shift}>
+              <circle cx={handles[free].x} cy={handles[free].y} r={11 * z} className="fill-card stroke-accent" strokeWidth={3 * z} />
+              <circle cx={handles[free].x} cy={handles[free].y} r={3 * z} className="fill-accent" />
+            </g>
+          </g>
+          {/* a tap on an end makes it the one the member turns about */}
+          {(['a', 'b'] as const).map((end) => (
+            <circle key={end} cx={handles[end].x} cy={handles[end].y} r={22 * z} fill="transparent" onClick={() => onPivot(end)} className="cursor-pointer" data-end={end} />
+          ))}
+        </g>
+      )}
+
       {/* measurements: tap to type a new one */}
       {grid[axes.u].map((s, i) => (
         <DimPill key={`du${i}`} x={(sx(U[i]) + sx(U[i + 1])) / 2} y={uChainY} x1={sx(U[i])} x2={sx(U[i + 1])} value={s} guess={guessU[i]} onTap={() => onDim(axes.u, i)} horizontal z={z} />
@@ -1454,6 +1602,11 @@ function GridCanvas({
         <DimPill key={`dv${j}`} x={vChainX} y={(sy(V[j]) + sy(V[j + 1])) / 2} x1={sy(V[j])} x2={sy(V[j + 1])} value={s} guess={guessV[j]} onTap={() => onDim(axes.v, j)} z={z} />
       ))}
     </svg>
+    {spin && (
+      <p className="tnum pointer-events-none absolute start-2 top-2 rounded-md bg-ink px-2.5 py-1 text-[0.85rem] font-semibold text-white">
+        {fmtAngle(spin.acute)} מעלות מהאופק
+      </p>
+    )}
     {drag && (drag.u !== 0 || drag.v !== 0) && (
       <p className="tnum pointer-events-none absolute start-2 top-2 rounded-md bg-ink px-2.5 py-1 text-[0.85rem] font-semibold text-white">
         {[
@@ -1578,12 +1731,12 @@ function GridEditor({ design, onChange }: { design: Design; onChange: (d: Design
               <button
                 type="button"
                 onClick={() => {
-                  const { design: next, removed } = removeLastBay(design, axis);
+                  const { design: next, removed } = removeSpacing(design, axis, design.grid[axis].length - 1);
                   onChange(next);
-                  if (removed) toast(`הוסרו ${removed} חלקים שעמדו על הקו האחרון`);
+                  if (removed) toast(removed === 1 ? 'הוסר חלק אחד שעמד רק במקטע האחרון' : `הוסרו ${removed} חלקים שעמדו רק במקטע האחרון`);
                 }}
                 className="btn-secondary h-11 px-3 text-[0.9rem]"
-                aria-label={`הסר את השדה האחרון מ${AXIS_LABELS[axis]}`}
+                aria-label={`מחק את המקטע האחרון מ${AXIS_LABELS[axis]}`}
               >
                 <Icon name="trash" size={18} />
               </button>
@@ -1591,7 +1744,7 @@ function GridEditor({ design, onChange }: { design: Design; onChange: (d: Design
           </div>
         </section>
       ))}
-      <p className="text-[0.85rem] text-muted">כל מספר הוא מרחק בין שני קווים, במ״מ.</p>
+      <p className="text-[0.85rem] text-muted">כל מספר הוא מקטע: מרחק בין שני קווים, במ״מ. למחיקת מקטע מהאמצע נוגעים במידה שלו בשרטוט.</p>
     </div>
   );
 }
@@ -1685,6 +1838,51 @@ export function ProfilePicker({ value, onChange }: { value: ProfileChoice; onCha
 }
 
 /** On top of a piece's sheet: move or turn it on the grid, and turn a member's section about its own axis */
+/** "איך עושים?": floats at the end of a hint line and opens the builder's how-to */
+function HelpLink({ onOpen }: { onOpen: () => void }) {
+  return (
+    <button type="button" onClick={onOpen} className="float-end ms-2 min-h-8 font-semibold text-accent underline underline-offset-4">
+      איך עושים?
+    </button>
+  );
+}
+
+/** The angle of a moving member to the view's horizontal: typed, it turns the member there about its pivot */
+function AngleRow({ deg, onSet }: { deg: number; onSet: (deg: number) => void }) {
+  const [text, setText] = useState(fmtAngle(deg));
+  const value = Number(text.replace(',', '.'));
+  const ok = text.trim() !== '' && Number.isFinite(value) && value >= 0 && value <= 180 && Math.abs(value - deg) >= 0.05;
+  return (
+    <form
+      className="mt-2 flex items-center gap-2"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (ok) onSet(value);
+      }}
+    >
+      <label htmlFor="turn-angle" className="shrink-0 font-semibold">
+        זווית
+      </label>
+      <input
+        id="turn-angle"
+        className="field tnum h-11 w-20 text-center font-semibold"
+        inputMode="decimal"
+        dir="ltr"
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        aria-label="זווית מהאופק, במעלות"
+      />
+      <span className="text-muted">מעלות מהאופק</span>
+      <button type="submit" disabled={!ok} className="btn-secondary ms-auto min-h-11 px-4 disabled:opacity-50">
+        קבע
+      </button>
+    </form>
+  );
+}
+
+/** Degrees in a few figures: whole when near whole, else one decimal */
+const fmtAngle = (deg: number) => (Math.abs(deg - Math.round(deg)) < 0.05 ? String(Math.round(deg)) : deg.toFixed(1));
+
 function MoveRow({ onMove, onRoll, roll = 0 }: { onMove: () => void; onRoll?: () => void; roll?: number }) {
   return (
     <div className="mb-4 flex flex-wrap gap-2">

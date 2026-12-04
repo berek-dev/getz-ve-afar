@@ -13,7 +13,7 @@ import { stageIndex } from '../core/stages.ts';
 import { formatIls, round2 } from '../core/money.ts';
 import { fmtDate, fmtMeters, fmtNum, fmtSlotDay, fmtSlotTime } from '../lib/format.ts';
 import { useFeatures } from '../lib/features.ts';
-import { appendText, useDictation } from '../lib/speech.ts';
+import { appendText, dictationLabel, useDictation } from '../lib/speech.ts';
 import { forgetJob } from '../lib/modelRuns.ts';
 import { Icon } from './Icon.tsx';
 import { Sheet } from './Sheet.tsx';
@@ -331,7 +331,7 @@ function DescriptionStep({ ctx }: { ctx: JobCtx }) {
         {mic.supported && (
           <button type="button" onClick={mic.toggle} aria-pressed={mic.listening} className={`btn-secondary ${mic.listening ? 'border-danger text-danger' : ''}`}>
             <Icon name="mic" size={18} />
-            {mic.listening ? 'מקשיב... לסיום' : 'הכתבה'}
+            {dictationLabel(mic, true)}
           </button>
         )}
         <button type="button" onClick={() => void save()} disabled={busy || !dirty} className="btn-primary flex-1 disabled:opacity-40">
@@ -378,7 +378,7 @@ function SiteNotes({ ctx }: { ctx: JobCtx }) {
         {mic.supported && (
           <button type="button" onClick={mic.toggle} aria-pressed={mic.listening} className={`btn-secondary ${mic.listening ? 'border-danger text-danger' : ''}`}>
             <Icon name="mic" size={18} />
-            {mic.listening ? 'מקשיב...' : 'הכתבה'}
+            {dictationLabel(mic, true)}
           </button>
         )}
         <button type="button" onClick={() => void save()} disabled={busy || !dirty} className="btn-primary flex-1 disabled:opacity-40">

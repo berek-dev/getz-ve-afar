@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addBlock, addInfill, addMember, addPlate, addWall, compileDesign, gridLines, newDesign, nodePosition } from './design.ts';
+import { addBlock, addInfill, addMember, addPlate, addWall, compileDesign, guesses, gridLines, newDesign, nodePosition } from './design.ts';
 import type { Design } from './design.ts';
-import { centerBetween, elementPoints, extentAlong, moveElement, rollMatters, rollMember, rotateElement, snapDelta, snapTo, stepDelta } from './move.ts';
+import { centerBetween, defaultPivot, elementPoints, memberInView, extentAlong, moveElement, rollMatters, rollMember, rotateElement, snapDelta, snapTo, stepDelta, turnMember, turnToAngle } from './move.ts';
 import { cutList, prepareScene } from './scene.ts';
 
 const rect = (...size: number[]) => ({ profile: 'rect_tube' as const, size });
@@ -254,4 +254,54 @@ test('a move takes away the grid lines it left empty, so measurements stay clean
   if ('error' in r) assert.fail(r.error);
   assert.deepEqual(r.design.grid.x, [1500, 1500]);
   assert.equal(r.design.guess, undefined);
+});
+
+test('a member turns to any angle about the end that stays, keeping its length', () => {
+  const choice = { profile: 'rect_tube' as const, size: [60, 40, 2] };
+  // A level rafter, 3,000 long, from the wall (left) out over the posts
+  let d: Design = { ...newDesign(), grid: { x: [3000], y: [2400], z: [] } };
+  d = addMember(d, [0, 1, 0], [1, 1, 0], choice).design;
+  const id = d.members[0].id;
+  const front = { u: 'x' as const, v: 'y' as const };
+  assert.equal(defaultPivot(d, id, front), 'a');
+  const r = turnMember(d, id, front, 'a', 10);
+  assert.ok('design' in r);
+  const seen = memberInView(r.design, id, front);
+  assert.ok(seen);
+  assert.ok(Math.abs(seen.deg - 10) < 0.05);
+  assert.ok(Math.abs(seen.length - 3000) < 1);
+  // The end that stayed is where it was; the other rose to 2,400 + 521, on lines of its own, measured
+  assert.deepEqual(seen.a, [0, 2400]);
+  assert.deepEqual(seen.b, [2954, 2921]);
+  assert.equal(guesses(r.design, 'x').some(Boolean), false);
+  assert.equal(guesses(r.design, 'y').some(Boolean), false);
+  assert.equal(prepareScene(compileDesign(r.design, 't')).errors.length, 0);
+  // Typed: from 10 to 15 degrees is 5 more, the same way; back to level is 10 the other way
+  assert.ok(Math.abs((turnToAngle(r.design, id, front, 'a', 15) ?? 0) - 5) < 0.05);
+  assert.ok(Math.abs((turnToAngle(r.design, id, front, 'a', 0) ?? 0) + 10) < 0.05);
+  // About the other end, the far end stays and the near one swings down under it: below ground is refused
+  const down = turnMember(d, id, front, 'b', 90);
+  assert.ok('error' in down);
+});
+
+test('in plan a member turns the way the screen shows; a post stands about its foot', () => {
+  const choice = { profile: 'rect_tube' as const, size: [60, 60, 3] };
+  let d: Design = { ...newDesign(), grid: { x: [2000], y: [2000], z: [2000] } };
+  d = addMember(d, [0, 0, 0], [1, 0, 0], choice).design;
+  d = addMember(d, [0, 1, 1], [0, 0, 1], choice).design;
+  const [beam, post] = d.members.map((m) => m.id);
+  const plan = { u: 'x' as const, v: 'z' as const };
+  // Counterclockwise on screen in plan, where depth runs down the screen: the free end goes toward the back (-z)
+  const r = turnMember(d, beam, plan, 'a', 90);
+  assert.ok('design' in r);
+  const turned = memberInView(r.design, beam, plan);
+  assert.ok(turned);
+  assert.ok(Math.abs(turned.b[0] - turned.a[0]) < 1);
+  assert.ok(turned.b[1] < turned.a[1]);
+  // A post drawn from the top down still turns about its foot
+  const side = { u: 'z' as const, v: 'y' as const };
+  assert.equal(defaultPivot(d, post, side), 'b');
+  // A member that crosses the view can't turn in it
+  assert.equal(memberInView(d, beam, side), null);
+  assert.ok('error' in turnMember(d, beam, side, 'a', 10));
 });

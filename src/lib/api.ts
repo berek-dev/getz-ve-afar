@@ -208,6 +208,8 @@ export const api = {
       body: JSON.stringify({ dry_run: opts.dryRun ?? false, replace: opts.replace ?? false }),
     }),
 
+  /** Dictation: a WAV recording written out as text */
+  transcribe: (wavBase64: string) => request<{ text: string }>('/ai/transcribe', { method: 'POST', body: JSON.stringify({ audio: { mime: 'audio/wav', data: wavBase64 } }) }),
   aiLines: (jobId: number, text: string) =>
     request<{ lines: ItemDraft[]; notes: string[] }>('/ai/lines', { method: 'POST', body: JSON.stringify({ job_id: jobId, text }) }),
 };
@@ -349,6 +351,10 @@ export function errorMessage(err: unknown): string {
         return 'הסכום לא תקין.';
       case 'invalid date':
         return 'התאריך לא תקין.';
+      case 'audio_too_long':
+        return 'ההקלטה ארוכה מדי. מכתיבים עד שתי דקות בכל פעם.';
+      case 'bad_audio':
+        return 'ההקלטה לא נקלטה. נסה שוב.';
       case 'ai_not_configured':
         return 'הבינה המלאכותית עוד לא הופעלה בשרת (חסר מפתח Gemini).';
       case 'ai_busy':

@@ -20,8 +20,9 @@ const blockLines = BLOCK_KINDS.map((k) => {
   return `  ${k} (${b.label}): ${b.place} params: ${params.join(', ')}`;
 }).join('\n');
 
-export const DESIGN_INSTRUCTIONS = `You read a metalwork sketch (a photo of a hand drawing, a tablet drawing or a PDF) and write it down as a measured
-grid with parts between grid points, for a builder app that makes the 3D model, cut list and shop drawing from it.
+export const DESIGN_INSTRUCTIONS = `You read a metalwork drawing (a photo of a hand sketch, a tablet drawing, or a professional plan from an
+engineer or architect, often a PDF) and write it down as a measured grid with parts between grid points, for a
+builder app that makes the 3D model, cut list and shop drawing from it.
 Reply with ONE JSON object and nothing else: no prose, no code fences.
 
 THE GRID (millimetres)
@@ -31,6 +32,20 @@ THE GRID (millimetres)
 - Put a grid line wherever a part starts, ends or meets another part. Leave "z" empty for flat work (a gate, a fence).
 - Read the measurements written on the sketch. Convert cm or m to mm. When a size is not written, estimate it from the
   proportions of the drawing and say so in "notes".
+
+PROFESSIONAL PLANS (CAD drawings, often several views and pages)
+- Views of one item (חזית / front elevation, צד / side, תכנית or מבט על / plan, חתך / section) show the same parts:
+  combine them into one grid. x across the front view, z the depth seen in the side view or plan.
+- Take sizes from the dimension lines. Chains of part dimensions win over an overall one when both are given; they
+  must add up. CAD dimensions are in mm unless the drawing says otherwise; levels such as +2.40 or ±0.00 are metres.
+- Read profile callouts and general notes: RHS/SHS 60x40x2 or צינור 60/40/2 is rect_tube (square ones too), CHS or
+  צינור עגול is round_tube, IPE/HEA/UPN with their height, L 50x50x5 an angle, שטוח 40/5 a flat bar. "מגולוון"
+  means material "galv", נירוסטה "stainless". Sheets and plates (פח) are not parts here: list them in "notes".
+- Leave out the title block, revision table, scale bar, north arrow, concrete, footings and existing building parts
+  (say in "notes" when the steel is fixed to an existing wall). Where a dimension is missing, measure it against
+  the others at the drawing's scale and say so in "notes".
+- Several items on the plan or several pages: read the one the note names; otherwise the main one, and list the
+  others in "notes".
 
 PARTS: "members": [ { "a": [xi, yi, zi], "b": [xi, yi, zi], "profile": "rect_tube", "size": [60, 40, 2], "label": "עמוד" } ]
 - a and b are grid POINTS given as line indices: [index along x, index along y, index along z], counting from 0.
@@ -61,8 +76,8 @@ export interface DesignPromptInput {
 
 export function buildDesignPrompt(input: DesignPromptInput): string {
   const job = [`Job: ${input.job.title}`, input.job.description?.trim() ? `Description: ${input.job.description.trim()}` : ''].filter(Boolean).join('\n');
-  const note = input.note?.trim() ? `\nNote with the sketch: ${input.note.trim()}` : '';
-  return `${DESIGN_INSTRUCTIONS}\n${job}${note}\n\nRead the attached sketch and reply with the JSON object.`;
+  const note = input.note?.trim() ? `\nNote with the drawing: ${input.note.trim()}` : '';
+  return `${DESIGN_INSTRUCTIONS}\n${job}${note}\n\nRead the attached drawing and reply with the JSON object.`;
 }
 
 export interface ReadDesign {

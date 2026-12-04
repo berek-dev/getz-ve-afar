@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addBay, addBlock, addInfill, addPlate, addMember, allGuessed, allGuesses, compileDesign, elementOf, fitSlope, guessCount, guesses, insertGridLine, memberCutLengths, newDesign, parseSize, plateError, plateReport, readDesign, removeLastBay, setSpacing, sizeFromFields, updateMember, updatePlate, addWall, removeWall } from './design.ts';
+import { addBay, addBlock, addInfill, addPlate, addMember, allGuessed, allGuesses, compileDesign, elementOf, fitSlope, guessCount, guesses, insertGridLine, memberCutLengths, newDesign, parseSize, plateError, plateReport, readDesign, removeLastBay, removeSpacing, setSpacing, sizeFromFields, updateMember, updatePlate, addWall, removeWall } from './design.ts';
 import type { Design } from './design.ts';
 import { cutList, plateCorners, prepareScene } from './scene.ts';
 
@@ -379,4 +379,50 @@ test('an existing wall: drawn as a solid behind its face, away from the work, ne
   // Not in the cut list
   const cut = cutList(prepareScene(JSON.parse(JSON.stringify(layout))).scene);
   assert.equal(cut.pieces.length, 1);
+});
+
+test('deleting a middle segment joins its two lines and pulls the rest in', () => {
+  // Three posts at 0, 1200 and 1500, a beam over them in two pieces, a short beam in the 300 segment
+  const choice = { profile: 'rect_tube' as const, size: [60, 60, 3] };
+  let d: Design = { ...newDesign(), grid: { x: [1200, 300, 1500], y: [2400], z: [] } };
+  for (const x of [0, 1, 2, 3]) d = addMember(d, [x, 0, 0], [x, 1, 0], choice).design;
+  d = addMember(d, [0, 1, 0], [1, 1, 0], choice).design;
+  d = addMember(d, [1, 1, 0], [2, 1, 0], choice).design;
+  d = addMember(d, [2, 1, 0], [3, 1, 0], choice).design;
+  const { design, removed } = removeSpacing(d, 'x', 1);
+  assert.deepEqual(design.grid.x, [1200, 1500]);
+  // The post on the far side of the segment lands on the near one, and the beam in it shrinks to nothing
+  assert.equal(removed, 2);
+  assert.equal(design.members.length, 5);
+  assert.ok(design.members.every((m) => m.a[0] <= 2 && m.b[0] <= 2));
+  assert.equal(prepareScene(compileDesign(design, 't')).errors.length, 0);
+  // Width keeps one segment; depth may go to none
+  const one = { ...newDesign(), grid: { x: [2000], y: [1000], z: [500] } };
+  assert.equal(removeSpacing(one, 'x', 0).design.grid.x.length, 1);
+  assert.deepEqual(removeSpacing(one, 'z', 0).design.grid.z, []);
+});
+
+test('deleting a segment drops the plates, walls, blocks and infills it held', () => {
+  const choice = { profile: 'rect_tube' as const, size: [60, 40, 2] };
+  let d: Design = { ...newDesign(), grid: { x: [1000, 1000], y: [1000, 800], z: [1000] } };
+  d = addMember(d, [0, 1, 0], [2, 1, 0], choice).design;
+  d = addMember(d, [0, 2, 0], [2, 2, 0], choice).design;
+  const [low, high] = d.members.map((m) => m.id);
+  d = addInfill(d, [low, high], { profile: 'square_bar', size: [16] }, 100).design;
+  d = addPlate(d, [0, 0, 0], [1, 1, 0]).design;
+  d = addWall(d, [0, 0, 0], [0, 2, 1]).design;
+  // Deleting the top height segment puts both rails on one level: the infill between them goes, and one rail
+  const top = removeSpacing(d, 'y', 1);
+  assert.equal(top.design.infills.length, 0);
+  assert.equal(top.design.members.length, 1);
+  assert.equal(top.design.plates.length, 1);
+  // Deleting the depth segment flattens the wall's face to a line
+  const flat = removeSpacing(d, 'z', 0);
+  assert.equal(flat.design.walls, undefined);
+  assert.equal(flat.removed, 1);
+  // Deleting the first width segment takes the plate that filled it
+  assert.equal(removeSpacing(d, 'x', 0).design.plates.length, 0);
+  // Measured and guessed segments keep their flags
+  const guessed = { ...d, guess: { x: [true, false] } };
+  assert.deepEqual(guesses(removeSpacing(guessed, 'x', 0).design, 'x'), [false]);
 });

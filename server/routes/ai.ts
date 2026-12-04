@@ -1,11 +1,45 @@
-/** POST /api/ai/lines – draft BOQ lines from a dictated description. Off until GEMINI_API_KEY is set. */
+/**
+ * POST /api/ai/lines – draft BOQ lines from a dictated description. POST /api/ai/transcribe – dictation: a short
+ * recording (WAV) written out as Hebrew text, for phones whose browser can't do it (an iPhone app on the home
+ * screen). Off until GEMINI_API_KEY is set.
+ */
 import type { App } from '../types.ts';
 import { parseId } from '../types.ts';
 import { RESPONSE_SCHEMA, SYSTEM_PROMPT, sanitizeDraft, userPrompt } from '../ai.ts';
 import { aiErrorCode, geminiText } from '../gemini.ts';
 import type { PriceListEntry } from '../ai.ts';
 
+/** Dictation recordings: 16-bit mono WAV at 16 kHz, up to about two minutes (base64) */
+const AUDIO_TYPES = ['audio/wav', 'audio/x-wav'];
+export const MAX_AUDIO_CHARS = 5_500_000;
+
+const TRANSCRIBE = `Write down what is said in this recording, word for word, in Hebrew script, as one plain paragraph.
+Numbers as digits. A size said as three numbers ("שישים על ארבעים על שתיים") is written 60/40/2.
+Keep words said in English (Gemini, Claude) in English. Add only the punctuation the speech implies.
+Reply with the text only: no quotes, no notes. If nothing is said, reply with nothing.`;
+
 export function registerAi(app: App): void {
+  app.post('/ai/transcribe', async (c) => {
+    if (!c.env.GEMINI_API_KEY) return c.json({ error: 'ai_not_configured' }, 503);
+    const body = await c.req.json<{ audio?: { mime?: unknown; data?: unknown } | null }>().catch(() => ({}) as { audio?: null });
+    const audio = body.audio && typeof body.audio.data === 'string' && typeof body.audio.mime === 'string' && AUDIO_TYPES.includes(body.audio.mime) ? body.audio : null;
+    if (!audio || (audio.data as string).length < 200) return c.json({ error: 'bad_audio' }, 400);
+    if ((audio.data as string).length > MAX_AUDIO_CHARS) return c.json({ error: 'audio_too_long' }, 400);
+    try {
+      const reply = await geminiText(c.env, {
+        contents: [{ role: 'user', parts: [{ text: TRANSCRIBE }, { inlineData: { mimeType: 'audio/wav', data: audio.data as string } }] }],
+        temperature: 0,
+        thinking: 'minimal',
+      });
+      return c.json({ text: reply.trim().replace(/^["'״]+|["'״]+$/g, '').trim() });
+    } catch (e) {
+      // Nothing said comes back as an empty answer: that is no text, not a failure
+      if (e instanceof Error && e.message === 'ai_empty') return c.json({ text: '' });
+      return c.json({ error: aiErrorCode(e) }, e instanceof Error && e.message === 'ai_not_configured' ? 503 : 502);
+    }
+  });
+
+
   app.post('/ai/lines', async (c) => {
     if (!c.env.GEMINI_API_KEY) return c.json({ error: 'ai_not_configured' }, 503);
     const body = await c.req.json<{ job_id?: unknown; text?: unknown }>();

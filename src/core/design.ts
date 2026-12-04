@@ -1024,9 +1024,10 @@ const AXIS_INDEX: Record<GridAxis, 0 | 1 | 2> = { x: 0, y: 1, z: 2 };
  * or a new one that splits a bay, extends the grid past its last line, or (along X and Z) starts it earlier.
  * Everything already drawn keeps its place: node indices past the new line move up by one.
  * Returns the line's index. Levels never go below the ground. A line added this way is placed by eye (a pen or
- * finger stroke), so the bays it makes are marked as guesses until measured.
+ * finger stroke), so the bays it makes are marked as guesses until measured; a `measured` line (worked out, as where a
+ * turned piece's end lands) splits a bay into two as measured as it was.
  */
-export function insertGridLine(design: Design, axis: GridAxis, pos: number): { design: Design; index: number } {
+export function insertGridLine(design: Design, axis: GridAxis, pos: number, measured = false): { design: Design; index: number } {
   const i = AXIS_INDEX[axis];
   const spacings = design.grid[axis];
   const lines = gridLines(spacings);
@@ -1043,18 +1044,19 @@ export function insertGridLine(design: Design, axis: GridAxis, pos: number): { d
   const last = lines[lines.length - 1];
   if (at > last) {
     list = [...spacings, at - last];
-    flags = [...was, true];
+    flags = [...was, !measured];
     index = lines.length;
     shiftFrom = Number.POSITIVE_INFINITY;
   } else if (at < 0) {
     list = [-at, ...spacings];
-    flags = [true, ...was];
+    flags = [!measured, ...was];
     index = 0;
     shiftFrom = 0;
   } else {
     const bay = lines.findIndex((l, k) => k < lines.length - 1 && l < at && at < lines[k + 1]);
     list = [...spacings.slice(0, bay), at - lines[bay], lines[bay + 1] - at, ...spacings.slice(bay + 1)];
-    flags = [...was.slice(0, bay), true, true, ...was.slice(bay + 1)];
+    const half = measured ? Boolean(was[bay]) : true;
+    flags = [...was.slice(0, bay), half, half, ...was.slice(bay + 1)];
     index = bay + 1;
     shiftFrom = bay + 1;
   }
@@ -1112,6 +1114,69 @@ export function removeGridLine(design: Design, axis: GridAxis, index: number): D
     axis,
     flags,
   );
+}
+
+/**
+ * Deletes one spacing (a segment of the grid): the lines on its two sides become one, and everything past it moves
+ * in by its length. Pieces that shrink to nothing go (a beam that only spanned that segment, a plate or wall in it, a
+ * block across it), and so do pieces that now lie on top of another one (the two posts that stood on its sides).
+ * Width and height keep at least one segment. Returns how many pieces were removed.
+ */
+export function removeSpacing(design: Design, axis: GridAxis, index: number): { design: Design; removed: number } {
+  const i = AXIS_INDEX[axis];
+  const list = design.grid[axis];
+  if (index < 0 || index >= list.length || (axis !== 'z' && list.length === 1)) return { design, removed: 0 };
+  const move = (n: DesignNode): DesignNode => {
+    if (n[i] <= index) return n;
+    const out: DesignNode = [n[0], n[1], n[2]];
+    out[i] -= 1;
+    return out;
+  };
+  const key = (a: DesignNode, b: DesignNode) => [a.join(), b.join()].sort().join('|');
+  const seen = new Set<string>();
+  const goneMembers: string[] = [];
+  for (const m of design.members) {
+    const a = move(m.a);
+    const b = move(m.b);
+    const k = key(a, b);
+    if (sameNode(a, b) || seen.has(k)) goneMembers.push(m.id);
+    else seen.add(k);
+  }
+  const plates = design.plates.map((p) => ({ ...p, a: move(p.a), b: move(p.b) })).filter((p) => !plateError(p.a, p.b));
+  const blocks = design.blocks.map((k) => ({ ...k, a: move(k.a), b: move(k.b) })).filter((k) => !placementError(k.kind, k.a, k.b));
+  const walls = design.walls?.map((w) => ({ ...w, a: move(w.a), b: move(w.b) })).filter((w) => !wallError(w.a, w.b));
+  let next: Design = withGuess(
+    {
+      ...design,
+      grid: { ...design.grid, [axis]: [...list.slice(0, index), ...list.slice(index + 1)] },
+      members: design.members.map((m) => ({ ...m, a: move(m.a), b: move(m.b) })),
+      plates,
+      blocks,
+      ...(walls ? { walls } : {}),
+    },
+    axis,
+    guesses(design, axis).filter((_, k) => k !== index),
+  );
+  for (const id of goneMembers) next = removeMember(next, id);
+  if (walls && walls.length === 0) {
+    const { walls: _none, ...rest } = next;
+    next = rest;
+  }
+  // Infills whose two members now lie in one line have nothing to span
+  const infills = next.infills.filter((f) => {
+    const [p, q] = f.between.map((id) => next.members.find((m) => m.id === id));
+    return p && q && key(p.a, p.b) !== key(q.a, q.b);
+  });
+  next = { ...next, infills };
+  const removed =
+    goneMembers.length +
+    design.plates.length -
+    plates.length +
+    design.blocks.length -
+    blocks.length +
+    (design.walls?.length ?? 0) -
+    (walls?.length ?? 0);
+  return { design: next, removed };
 }
 
 /** Removes the last bay of an axis; members and blocks on its far line go too. Returns how many were removed. */

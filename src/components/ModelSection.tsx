@@ -9,7 +9,7 @@ import { buildLayoutPrompt, designRequests, parseLayoutReply } from '../core/lay
 import type { PromptBoqLine } from '../core/layoutPrompt.ts';
 import { MODEL_GROUP } from '../core/modelBoq.ts';
 import { blobToBase64, compressImage } from '../lib/image.ts';
-import { appendText, useDictation } from '../lib/speech.ts';
+import { appendText, dictationLabel, useDictation } from '../lib/speech.ts';
 import { useFeatures } from '../lib/features.ts';
 import { dismissModelRun, followServerRun, getDraft, saveDraft, startModelRun, stopModelRun, useModelRun, useTicker } from '../lib/modelRuns.ts';
 import type { ModelDraft } from '../lib/modelRuns.ts';
@@ -373,10 +373,16 @@ function useModelChat(job: JobDetail, model: JobModel | null, onModel: (m: JobMo
 
   const attach = async (file: File | undefined) => {
     if (!file) return setImage(null);
+    // A plan from an engineer or architect goes as it is: the AI reads its dimensions
+    if (file.type === 'application/pdf') {
+      if (file.size > 10 * 1024 * 1024) return setError('ה־PDF גדול מ־10 מגה. שומרים רק את הדף של הפריט, או מצלמים אותו.');
+      setError(null);
+      return setImage({ name: file.name, blob: file });
+    }
     try {
       setImage({ name: file.name, blob: await compressImage(file, 1600, 0.8) });
     } catch {
-      setError('לא הצלחתי לקרוא את התמונה.');
+      setError('לא הצלחתי לקרוא את הקובץ. אפשר תמונה או PDF.');
     }
   };
 
@@ -456,7 +462,7 @@ function ChatComposer({ chat, compact = false }: { chat: Chat; compact?: boolean
           <button
             type="button"
             onClick={chat.mic.toggle}
-            aria-label={chat.mic.listening ? 'סיום הכתבה' : 'הכתבה'}
+            aria-label={chat.mic.busy ? 'כותב את ההכתבה' : chat.mic.listening ? 'סיום הכתבה' : 'הכתבה'}
             aria-pressed={chat.mic.listening}
             className={`grid h-12 w-12 shrink-0 place-items-center rounded-md border ${chat.mic.listening ? 'border-danger bg-danger' : 'border-line-strong'}`}
           >
@@ -496,13 +502,13 @@ function ChatComposer({ chat, compact = false }: { chat: Chat; compact?: boolean
             }`}
           >
             <Icon name="mic" size={18} />
-            {chat.mic.listening ? 'מקשיב... לחץ לסיום' : 'הכתבה'}
+            {dictationLabel(chat.mic)}
           </button>
         )}
         <label className="flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg border border-line-strong px-3 text-sm font-semibold">
           <Icon name="camera" size={18} />
-          {chat.image ? 'תמונה אחרת' : 'תמונה או סקיצה'}
-          <input type="file" accept="image/*" className="sr-only" onChange={(e) => void chat.attach(e.target.files?.[0])} />
+          {chat.image ? 'קובץ אחר' : 'תמונה או PDF'}
+          <input type="file" accept="image/*,application/pdf" className="sr-only" onChange={(e) => void chat.attach(e.target.files?.[0])} />
         </label>
       </div>
       {chat.image && (

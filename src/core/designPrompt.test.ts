@@ -19,7 +19,7 @@ const gate = {
 test('the instructions list every profile and block the builder has', () => {
   for (const word of ['rect_tube', 'upn', 'stairs', 'platform', 'railing', 'ladder', 'gate', 'maxRiser', 'galv']) assert.ok(DESIGN_INSTRUCTIONS.includes(word), word);
   const prompt = buildDesignPrompt({ job: { title: 'שער כניסה', description: 'שער 3 מטר' }, note: 'הגובה 2 מטר' });
-  assert.match(prompt, /Job: שער כניסה\nDescription: שער 3 מטר\nNote with the sketch: הגובה 2 מטר/);
+  assert.match(prompt, /Job: שער כניסה\nDescription: שער 3 מטר\nNote with the drawing: הגובה 2 מטר/);
 });
 
 test('a read sketch becomes a design that compiles, cuts and keeps its notes', () => {

@@ -11,6 +11,11 @@ Private internal tool for "גץ ועפר" (Yaal Hagai's metalwork/welding busine
   `/api/public/*`, and the client quote page `/q/:token`.
 - No service that needs a credit card (so no R2, no Zero Trust/Access). Photos go to Workers KV (M2).
 
+## Dictation
+"הכתבה" (`src/lib/speech.ts`) uses the browser's own recognition where it works (Chrome, Android). On the iPhone and
+iPad (Safari refuses it in a home-screen app) or when it fails, the phone records (16 kHz WAV, `src/core/wav.ts`, up
+to two minutes) and `POST /api/ai/transcribe` has Gemini write it out when Yaal taps to finish.
+
 ## Conventions
 - Relative imports include the `.ts`/`.tsx` extension; only erasable TS syntax (no enums, no parameter properties) –
   tests run directly with `node --test` (Node ≥ 22.18 type stripping), no test framework.
@@ -19,6 +24,8 @@ Private internal tool for "גץ ועפר" (Yaal Hagai's metalwork/welding busine
 - Write dimensions as `60/40/2`, never `60×40×2`: in right-to-left text `×`, `°`, `"` and `½` next to digits flip the
   number's order. Inches are written `8 צול`, angles `90 מעלות`.
 - Never commit secrets, real client data or real price lists – the repo may be public.
+- The app's own name (login, tab, home-screen label) is `APP_NAME` in `src/core/appName.ts`, kept in step with
+  index.html and the manifest by its test; the business name on quotes and drawings comes from the settings.
 
 ## Structure and look
 - Bottom bar: היום (what to do now) · עבודות · ＋ פנייה חדשה · יומן · עסק (money, price list, settings).
@@ -61,9 +68,13 @@ Private internal tool for "גץ ועפר" (Yaal Hagai's metalwork/welding busine
   Drawing by hand first: an empty builder offers "לצייר ביד", a blank page (`SketchPad.tsx`, `src/core/sketch.ts`)
   where strokes straighten and snap to each other; "המשך למידות" turns them into a grid. Spacings placed by eye are
   guesses (`design.guess`, filled pills) until typed; the first number typed into an all-guess design scales all of
-  it. Sizes are typed one number per field (`SIZE_FIELDS`): a phone's number pad has no "/". A hand sketch, tablet drawing or PDF is read by Gemini into the design format
-  (`src/core/designPrompt.ts`, `POST /jobs/:id/model/sketch`, streamed) and opens as an unsaved draft; the same
-  instructions can go to Yaal's own AI app. The builder's "גיליון" view shows the shop drawing while planning;
+  it. Sizes are typed one number per field (`SIZE_FIELDS`): a phone's number pad has no "/". Tapping a measurement
+  opens it to type, or "מחק את המקטע" (`removeSpacing`): its two lines become one, what is past it moves in, and
+  pieces that only stood in it (or now lie on another) go. A professional plan (an engineer's PDF, several views
+  and pages), a tablet drawing or a photo of a hand sketch is read by Gemini into the design format
+  (`src/core/designPrompt.ts`, `POST /jobs/:id/model/sketch`, streamed; "מתוכנית PDF או צילום") and opens as an
+  unsaved draft; the same instructions can go to Yaal's own AI app. The AI tab of the model step takes a PDF plan
+  too. "איך עושים?" in the builder (`BuilderHelp.tsx`) lists every action as taps: keep it in step with the labels. The builder's "גיליון" view shows the shop drawing while planning;
   in its 3D view a picked piece can be edited or deleted (`elementOf` maps a layout piece back to the design).
   A model made by AI or pasted opens in the builder too (`designFromLayout`, `src/core/fromLayout.ts`), as the
   unsaved starting point: straight pieces become members on a grid of the coordinates they use (ends on a face move to
@@ -76,8 +87,12 @@ Private internal tool for "גץ ועפר" (Yaal Hagai's metalwork/welding busine
   Moving and turning (`src/core/move.ts`, "הזזה וסיבוב" on a piece's sheet): one finger drags the piece, snapping an
   end onto a grid line when near one, or the arrows step it line to line; it keeps its size, and a grid line is added
   where an end lands between lines (`insertGridLine`); a line the move left empty (something stood on it before,
-  nothing now) is removed and its spacings merge (`removeGridLine`). "סובב 90 מעלות" turns it clockwise on screen about its first
-  point (the other way if that leaves the grid); blocks always turn in plan. "הצמד" then a tap on another piece
+  nothing now) is removed and its spacings merge (`removeGridLine`). A member lying in the view turns to any angle
+  (`turnMember`, `turnToAngle`): dragging its round end swings it about the other end (filled; a tap on an end makes
+  it the pivot, by default the lower one), whole degrees, held at every 15; or an angle from the horizontal typed in
+  "זווית" ("קבע"). It keeps its length, and its free end gets grid lines of its own (measured, not guesses). "סובב"
+  turns anything 90 degrees clockwise on screen (a member about its pivot, the rest about their first point; the
+  other way if that leaves the grid); blocks always turn in plan. "הצמד" then a tap on another piece
   (`snapTo`) brings it up against that one without turning: a member whose line meets the target (a member's centre
   line, a wall's or plate's face) is stretched or shortened at its nearer end, the other end staying put; anything else
   slides the shortest way until the outsides touch. "מרכז" then two taps on other
