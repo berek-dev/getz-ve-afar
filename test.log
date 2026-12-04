@@ -1,0 +1,1323 @@
+
+> getz-ve-afar@0.1.0 test
+> node --disable-warning=ExperimentalWarning --test "src/core/**/*.test.ts" "server/**/*.test.ts"
+
+TAP version 13
+# Subtest: drafts are priced from the price list and validated
+ok 1 - drafts are priced from the price list and validated
+  ---
+  duration_ms: 2.49466
+  type: 'test'
+  ...
+# Subtest: garbage in, nothing out
+ok 2 - garbage in, nothing out
+  ---
+  duration_ms: 0.226964
+  type: 'test'
+  ...
+# Subtest: prompt carries the price list but nothing about the client
+ok 3 - prompt carries the price list but nothing about the client
+  ---
+  duration_ms: 0.378788
+  type: 'test'
+  ...
+# Subtest: hashPassword output verifies with the same password only
+ok 4 - hashPassword output verifies with the same password only
+  ---
+  duration_ms: 59.619082
+  type: 'test'
+  ...
+# Subtest: same password gets a different salt each time
+ok 5 - same password gets a different salt each time
+  ---
+  duration_ms: 13.277422
+  type: 'test'
+  ...
+# Subtest: verifyPassword rejects malformed stored values
+ok 6 - verifyPassword rejects malformed stored values
+  ---
+  duration_ms: 0.483724
+  type: 'test'
+  ...
+# Subtest: session round-trip returns the expiry
+ok 7 - session round-trip returns the expiry
+  ---
+  duration_ms: 2.897182
+  type: 'test'
+  ...
+# Subtest: expired session is rejected
+ok 8 - expired session is rejected
+  ---
+  duration_ms: 1.435051
+  type: 'test'
+  ...
+# Subtest: session signed with another secret is rejected
+ok 9 - session signed with another secret is rejected
+  ---
+  duration_ms: 1.008233
+  type: 'test'
+  ...
+# Subtest: tampered session payload is rejected
+ok 10 - tampered session payload is rejected
+  ---
+  duration_ms: 2.586171
+  type: 'test'
+  ...
+# Subtest: garbage tokens are rejected
+ok 11 - garbage tokens are rejected
+  ---
+  duration_ms: 0.676614
+  type: 'test'
+  ...
+# Subtest: timingSafeEqual
+ok 12 - timingSafeEqual
+  ---
+  duration_ms: 0.553444
+  type: 'test'
+  ...
+# Subtest: validateElement normalises a profile
+ok 13 - validateElement normalises a profile
+  ---
+  duration_ms: 2.437513
+  type: 'test'
+  ...
+# Subtest: validateElement: catalog fields and price by weight
+ok 14 - validateElement: catalog fields and price by weight
+  ---
+  duration_ms: 0.420515
+  type: 'test'
+  ...
+# Subtest: validateElement rejects bad input
+ok 15 - validateElement rejects bad input
+  ---
+  duration_ms: 0.377415
+  type: 'test'
+  ...
+# Subtest: phones
+ok 16 - phones
+  ---
+  duration_ms: 0.483282
+  type: 'test'
+  ...
+# Subtest: validateSupplier
+ok 17 - validateSupplier
+  ---
+  duration_ms: 0.424022
+  type: 'test'
+  ...
+# Subtest: the streamed reply is put back together, split anywhere
+ok 18 - the streamed reply is put back together, split anywhere
+  ---
+  duration_ms: 43.330342
+  type: 'test'
+  ...
+# Subtest: a 503 is retried on the same model, then answered
+ok 19 - a 503 is retried on the same model, then answered
+  ---
+  duration_ms: 2.364227
+  type: 'test'
+  ...
+# Subtest: a model that stays overloaded or is cut off hands over to the next one
+ok 20 - a model that stays overloaded or is cut off hands over to the next one
+  ---
+  duration_ms: 3.878094
+  type: 'test'
+  ...
+# Subtest: a stream cut in the middle counts as a failed attempt
+ok 21 - a stream cut in the middle counts as a failed attempt
+  ---
+  duration_ms: 1.797197
+  type: 'test'
+  ...
+# Subtest: the thinking level is sent, and dropped if the model refuses it
+ok 22 - the thinking level is sent, and dropped if the model refuses it
+  ---
+  duration_ms: 1.540608
+  type: 'test'
+  ...
+# Subtest: every model overloaded → ai_overloaded, quota on every model → ai_busy
+ok 23 - every model overloaded → ai_overloaded, quota on every model → ai_busy
+  ---
+  duration_ms: 2.661953
+  type: 'test'
+  ...
+# Subtest: a bad request is not retried
+ok 24 - a bad request is not retried
+  ---
+  duration_ms: 0.520702
+  type: 'test'
+  ...
+# Subtest: each attempt is reported, with when the reply started
+ok 25 - each attempt is reported, with when the reply started
+  ---
+  duration_ms: 2.031916
+  type: 'test'
+  ...
+# Subtest: a model stuck in the queue is overtaken by the next one
+ok 26 - a model stuck in the queue is overtaken by the next one
+  ---
+  duration_ms: 37.447674
+  type: 'test'
+  ...
+# Subtest: a quick first model is not doubled
+ok 27 - a quick first model is not doubled
+  ---
+  duration_ms: 1.560345
+  type: 'test'
+  ...
+# Subtest: pieces × length derive the quantity for metre lines
+ok 28 - pieces × length derive the quantity for metre lines
+  ---
+  duration_ms: 1.470317
+  type: 'test'
+  ...
+# Subtest: plain quantity lines keep their quantity and drop cut fields
+ok 29 - plain quantity lines keep their quantity and drop cut fields
+  ---
+  duration_ms: 1.112678
+  type: 'test'
+  ...
+# Subtest: rejects bad input
+ok 30 - rejects bad input
+  ---
+  duration_ms: 0.377785
+  type: 'test'
+  ...
+# Subtest: trims group and treats empty as none
+ok 31 - trims group and treats empty as none
+  ---
+  duration_ms: 0.272729
+  type: 'test'
+  ...
+# Subtest: a recording comes back as text; silence as no text
+ok 32 - a recording comes back as text; silence as no text
+  ---
+  duration_ms: 73.195353
+  type: 'test'
+  ...
+# Subtest: the route refuses what is not a short WAV recording, and waits for a key
+ok 33 - the route refuses what is not a short WAV recording, and waits for a key
+  ---
+  duration_ms: 61.358482
+  type: 'test'
+  ...
+# Subtest: a copy of a job has its details, price lines and model versions, approval included
+ok 34 - a copy of a job has its details, price lines and model versions, approval included
+  ---
+  duration_ms: 81.037333
+  type: 'test'
+  ...
+# Subtest: a drawing built by hand is saved, approved into the price, and a later change asks for approval again
+ok 35 - a drawing built by hand is saved, approved into the price, and a later change asks for approval again
+  ---
+  duration_ms: 112.264567
+  type: 'test'
+  ...
+# Subtest: a broken layout is refused with what is wrong
+ok 36 - a broken layout is refused with what is wrong
+  ---
+  duration_ms: 8.165824
+  type: 'test'
+  ...
+# Subtest: a sketch is read into a design; a wrong first reading gets one repair round
+ok 37 - a sketch is read into a design; a wrong first reading gets one repair round
+  ---
+  duration_ms: 17.885431
+  type: 'test'
+  ...
+# Subtest: a reading that stays partly wrong still comes back, with what was left out
+ok 38 - a reading that stays partly wrong still comes back, with what was left out
+  ---
+  duration_ms: 21.340535
+  type: 'test'
+  ...
+# Subtest: a reply with no design at all is an error, not an empty drawing
+ok 39 - a reply with no design at all is an error, not an empty drawing
+  ---
+  duration_ms: 22.224737
+  type: 'test'
+  ...
+# Subtest: a sketch request is checked before anything goes to Google
+ok 40 - a sketch request is checked before anything goes to Google
+  ---
+  duration_ms: 183.880761
+  type: 'test'
+  ...
+# Subtest: a 3D build streams its result and records the run
+ok 41 - a 3D build streams its result and records the run
+  ---
+  duration_ms: 34.46866
+  type: 'test'
+  ...
+# Subtest: a 3D build that stays wrong after the repair round fails and keeps the model as it was
+ok 42 - a 3D build that stays wrong after the repair round fails and keeps the model as it was
+  ---
+  duration_ms: 10.138089
+  type: 'test'
+  ...
+# Subtest: a build stopped from the app does not replace the model
+ok 43 - a build stopped from the app does not replace the model
+  ---
+  duration_ms: 15.783674
+  type: 'test'
+  ...
+# Subtest: when Google keeps failing, the sketch reading says why
+ok 44 - when Google keeps failing, the sketch reading says why
+  ---
+  duration_ms: 8.188637
+  type: 'test'
+  ...
+# Subtest: a model saved from AI or a paste keeps no builder design inside it, so the builder opens the new model
+ok 45 - a model saved from AI or a paste keeps no builder design inside it, so the builder opens the new model
+  ---
+  duration_ms: 17.603624
+  type: 'test'
+  ...
+# Subtest: the app has one name: login screen, browser tab and home screen agree
+ok 46 - the app has one name: login screen, browser tab and home screen agree
+  ---
+  duration_ms: 1.519439
+  type: 'test'
+  ...
+# Subtest: stairs: risers no higher than asked, a tread per riser but the last, nothing below the floor
+ok 47 - stairs: risers no higher than asked, a tread per riser but the last, nothing below the floor
+  ---
+  duration_ms: 26.928123
+  type: 'test'
+  ...
+# Subtest: stairs that are too steep say so, with the run they need
+ok 48 - stairs that are too steep say so, with the run they need
+  ---
+  duration_ms: 0.542022
+  type: 'test'
+  ...
+# Subtest: a platform: deck at the level, posts to the ground under the beams, joists between them
+ok 49 - a platform: deck at the level, posts to the ground under the beams, joists between them
+  ---
+  duration_ms: 3.781825
+  type: 'test'
+  ...
+# Subtest: a railing on a beam stands on it; on bare ground its posts get base plates
+ok 50 - a railing on a beam stands on it; on bare ground its posts get base plates
+  ---
+  duration_ms: 3.151988
+  type: 'test'
+  ...
+# Subtest: a ladder: rungs up to the top point, rails on past it, a cage when asked
+ok 51 - a ladder: rungs up to the top point, rails on past it, a cage when asked
+  ---
+  duration_ms: 4.333895
+  type: 'test'
+  ...
+# Subtest: a gate: leaves fill the opening less the clearances, with hinges and a lock
+ok 52 - a gate: leaves fill the opening less the clearances, with hinges and a lock
+  ---
+  duration_ms: 4.657431
+  type: 'test'
+  ...
+# Subtest: a gate between posts already drawn measures from their faces
+ok 53 - a gate between posts already drawn measures from their faces
+  ---
+  duration_ms: 0.668148
+  type: 'test'
+  ...
+# Subtest: blocks only go where they fit
+ok 54 - blocks only go where they fit
+  ---
+  duration_ms: 0.189865
+  type: 'test'
+  ...
+# Subtest: blocks are saved with the design and go with the last bay
+ok 55 - blocks are saved with the design and go with the last bay
+  ---
+  duration_ms: 2.022869
+  type: 'test'
+  ...
+# Subtest: a platform deeper than it is wide runs its long beams and joists the other way
+ok 56 - a platform deeper than it is wide runs its long beams and joists the other way
+  ---
+  duration_ms: 1.399023
+  type: 'test'
+  ...
+# Subtest: an industrial railing: a middle rail and a toe board between the posts, no bars
+ok 57 - an industrial railing: a middle rail and a toe board between the posts, no bars
+  ---
+  duration_ms: 1.270494
+  type: 'test'
+  ...
+# Subtest: blocks warn when something looks off
+ok 58 - blocks warn when something looks off
+  ---
+  duration_ms: 1.222834
+  type: 'test'
+  ...
+# Subtest: a tank: a box of sheet with the outside size asked, its volume, and legs when it stands above the ground
+ok 59 - a tank: a box of sheet with the outside size asked, its volume, and legs when it stands above the ground
+  ---
+  duration_ms: 1.472962
+  type: 'test'
+  ...
+# Subtest: a tank checks itself: legs on the ground, a hatch too big, a big wall of thin sheet
+ok 60 - a tank checks itself: legs on the ground, a hatch too big, a big wall of thin sheet
+  ---
+  duration_ms: 0.426917
+  type: 'test'
+  ...
+# Subtest: Israel local time → UTC in winter (+2) and summer (+3)
+ok 61 - Israel local time → UTC in winter (+2) and summer (+3)
+  ---
+  duration_ms: 40.250253
+  type: 'test'
+  ...
+# Subtest: slot validation
+ok 62 - slot validation
+  ---
+  duration_ms: 0.399206
+  type: 'test'
+  ...
+# Subtest: google calendar link carries the slot in UTC
+ok 63 - google calendar link carries the slot in UTC
+  ---
+  duration_ms: 5.599881
+  type: 'test'
+  ...
+# Subtest: ics file is valid-looking and folds long lines
+ok 64 - ics file is valid-looking and folds long lines
+  ---
+  duration_ms: 10.14395
+  type: 'test'
+  ...
+# Subtest: business day helpers
+ok 65 - business day helpers
+  ---
+  duration_ms: 6.383074
+  type: 'test'
+  ...
+# Subtest: weeks start on Sunday; a month grid covers whole weeks
+ok 66 - weeks start on Sunday; a month grid covers whole weeks
+  ---
+  duration_ms: 16.339293
+  type: 'test'
+  ...
+# Subtest: long work continues on the next days, skipping Saturday
+ok 67 - long work continues on the next days, skipping Saturday
+  ---
+  duration_ms: 0.956196
+  type: 'test'
+  ...
+# Subtest: overlapping events sit side by side
+ok 68 - overlapping events sit side by side
+  ---
+  duration_ms: 7.709091
+  type: 'test'
+  ...
+# Subtest: catalog is rich and every key and name is unique
+ok 69 - catalog is rich and every key and name is unique
+  ---
+  duration_ms: 3.116452
+  type: 'test'
+  ...
+# Subtest: every item belongs to a known family of the same category
+ok 70 - every item belongs to a known family of the same category
+  ---
+  duration_ms: 0.665123
+  type: 'test'
+  ...
+# Subtest: names, sizes and weights for common items
+ok 71 - names, sizes and weights for common items
+  ---
+  duration_ms: 0.379319
+  type: 'test'
+  ...
+# Subtest: no characters that flip numbers in right-to-left text
+ok 72 - no characters that flip numbers in right-to-left text
+  ---
+  duration_ms: 6.42351
+  type: 'test'
+  ...
+# Subtest: galvanized stops at 4 mm walls; only metal stock is priced by weight
+ok 73 - galvanized stops at 4 mm walls; only metal stock is priced by weight
+  ---
+  duration_ms: 0.475608
+  type: 'test'
+  ...
+# Subtest: a portal frame: columns run to the top of the beam, the beam sits between the columns
+ok 74 - a portal frame: columns run to the top of the beam, the beam sits between the columns
+  ---
+  duration_ms: 47.092988
+  type: 'test'
+  ...
+# Subtest: a base plate lifts the column by its thickness and is drawn under it
+ok 75 - a base plate lifts the column by its thickness and is drawn under it
+  ---
+  duration_ms: 0.956567
+  type: 'test'
+  ...
+# Subtest: infill bars fill the gap between two rails, no gap wider than asked
+ok 76 - infill bars fill the gap between two rails, no gap wider than asked
+  ---
+  duration_ms: 1.176297
+  type: 'test'
+  ...
+# Subtest: a rail on the ground level sits on the ground, and the posts do not run below it
+ok 77 - a rail on the ground level sits on the ground, and the posts do not run below it
+  ---
+  duration_ms: 0.799133
+  type: 'test'
+  ...
+# Subtest: a post standing on a sill on the ground starts on the sill
+ok 78 - a post standing on a sill on the ground starts on the sill
+  ---
+  duration_ms: 0.895963
+  type: 'test'
+  ...
+# Subtest: changing a bay moves everything on the far side; removing the last bay drops its members
+ok 79 - changing a bay moves everything on the far side; removing the last bay drops its members
+  ---
+  duration_ms: 1.270063
+  type: 'test'
+  ...
+# Subtest: sizes are typed the way the trade writes them
+ok 80 - sizes are typed the way the trade writes them
+  ---
+  duration_ms: 0.582278
+  type: 'test'
+  ...
+# Subtest: a saved design reads back; junk does not
+ok 81 - a saved design reads back; junk does not
+  ---
+  duration_ms: 1.058327
+  type: 'test'
+  ...
+# Subtest: grid chains measure bays along the top and levels down the left
+ok 82 - grid chains measure bays along the top and levels down the left
+  ---
+  duration_ms: 0.687896
+  type: 'test'
+  ...
+# Subtest: spacings drawn by eye are guesses until measured; the first measurement scales the whole sketch
+ok 83 - spacings drawn by eye are guesses until measured; the first measurement scales the whole sketch
+  ---
+  duration_ms: 1.066192
+  type: 'test'
+  ...
+# Subtest: a measured design never rescales; lines added by drawing are guesses, bays added by hand are not
+ok 84 - a measured design never rescales; lines added by drawing are guesses, bays added by hand are not
+  ---
+  duration_ms: 0.862712
+  type: 'test'
+  ...
+# Subtest: guesses travel with a saved design; flags that do not match the grid are dropped
+ok 85 - guesses travel with a saved design; flags that do not match the grid are dropped
+  ---
+  duration_ms: 0.580584
+  type: 'test'
+  ...
+# Subtest: a size typed one number per field: no "/" needed, a comma is a decimal point
+ok 86 - a size typed one number per field: no "/" needed, a comma is a decimal point
+  ---
+  duration_ms: 0.598758
+  type: 'test'
+  ...
+# Subtest: a plate on a frame covers its outside and sits on its face; inside, it fits between the pieces
+ok 87 - a plate on a frame covers its outside and sits on its face; inside, it fits between the pieces
+  ---
+  duration_ms: 2.86907
+  type: 'test'
+  ...
+# Subtest: a plate on its own stays on the grid lines; one on the ground lies on it; a floor sits on its beams
+ok 88 - a plate on its own stays on the grid lines; one on the ground lies on it; a floor sits on its beams
+  ---
+  duration_ms: 3.256653
+  type: 'test'
+  ...
+# Subtest: plates need two opposite corners; they move with the grid, go with the last bay, and read back
+ok 89 - plates need two opposite corners; they move with the grid, go with the last bay, and read back
+  ---
+  duration_ms: 1.138087
+  type: 'test'
+  ...
+# Subtest: a piece picked in 3D leads back to what the design holds: member, base plate, infill bars, plate, block
+ok 90 - a piece picked in 3D leads back to what the design holds: member, base plate, infill bars, plate, block
+  ---
+  duration_ms: 1.001761
+  type: 'test'
+  ...
+# Subtest: roofing sheets (סנטף) as plates: placed like one, drawn see-through, weighed per m², checked against purlins
+ok 91 - roofing sheets (סנטף) as plates: placed like one, drawn see-through, weighed per m², checked against purlins
+  ---
+  duration_ms: 19.438943
+  type: 'test'
+  ...
+# Subtest: a sloped roof lies on its rafters: found by itself when placed, kept when read back, tilted in the layout
+ok 92 - a sloped roof lies on its rafters: found by itself when placed, kept when read back, tilted in the layout
+  ---
+  duration_ms: 3.971239
+  type: 'test'
+  ...
+# Subtest: an existing wall: drawn as a solid behind its face, away from the work, never cut or priced
+ok 93 - an existing wall: drawn as a solid behind its face, away from the work, never cut or priced
+  ---
+  duration_ms: 1.055042
+  type: 'test'
+  ...
+# Subtest: deleting a middle segment joins its two lines and pulls the rest in
+ok 94 - deleting a middle segment joins its two lines and pulls the rest in
+  ---
+  duration_ms: 1.878489
+  type: 'test'
+  ...
+# Subtest: deleting a segment drops the plates, walls, blocks and infills it held
+ok 95 - deleting a segment drops the plates, walls, blocks and infills it held
+  ---
+  duration_ms: 0.806166
+  type: 'test'
+  ...
+# Subtest: the instructions list every profile and block the builder has
+ok 96 - the instructions list every profile and block the builder has
+  ---
+  duration_ms: 1.459967
+  type: 'test'
+  ...
+# Subtest: a read sketch becomes a design that compiles, cuts and keeps its notes
+ok 97 - a read sketch becomes a design that compiles, cuts and keeps its notes
+  ---
+  duration_ms: 19.854699
+  type: 'test'
+  ...
+# Subtest: wrong pieces are left out and listed, so the rest still opens
+ok 98 - wrong pieces are left out and listed, so the rest still opens
+  ---
+  duration_ms: 1.042197
+  type: 'test'
+  ...
+# Subtest: no JSON, or no grid, is an error
+ok 99 - no JSON, or no grid, is an error
+  ---
+  duration_ms: 0.512247
+  type: 'test'
+  ...
+# Subtest: outline of a vertical post is its face width by its length
+ok 100 - outline of a vertical post is its face width by its length
+  ---
+  duration_ms: 2.341464
+  type: 'test'
+  ...
+# Subtest: shop drawing has the marks, dimensions, scale and title
+ok 101 - shop drawing has the marks, dimensions, scale and title
+  ---
+  duration_ms: 18.096616
+  type: 'test'
+  ...
+# Subtest: VAT part of a gross amount
+ok 102 - VAT part of a gross amount
+  ---
+  duration_ms: 1.357286
+  type: 'test'
+  ...
+# Subtest: job balance against the approved total
+ok 103 - job balance against the approved total
+  ---
+  duration_ms: 1.188601
+  type: 'test'
+  ...
+# Subtest: month helpers
+ok 104 - month helpers
+  ---
+  duration_ms: 1.00633
+  type: 'test'
+  ...
+# Subtest: CSV: BOM, sorted by date, quoted cells, no formula injection
+ok 105 - CSV: BOM, sorted by date, quoted cells, no formula injection
+  ---
+  duration_ms: 1.715905
+  type: 'test'
+  ...
+# Subtest: section properties match the steel tables
+ok 106 - section properties match the steel tables
+  ---
+  duration_ms: 6.971703
+  type: 'test'
+  ...
+# Subtest: a cantilever bends PL³/3EI, both ways
+ok 107 - a cantilever bends PL³/3EI, both ways
+  ---
+  duration_ms: 4.092205
+  type: 'test'
+  ...
+# Subtest: a simply supported beam with a uniform load: 5qL⁴/384EI in the middle, qL²/8
+ok 108 - a simply supported beam with a uniform load: 5qL⁴/384EI in the middle, qL²/8
+  ---
+  duration_ms: 3.069353
+  type: 'test'
+  ...
+# Subtest: a portal frame sways as the textbook formula says
+ok 109 - a portal frame sways as the textbook formula says
+  ---
+  duration_ms: 4.29902
+  type: 'test'
+  ...
+# Subtest: a mechanism is found, and where
+ok 110 - a mechanism is found, and where
+  ---
+  duration_ms: 0.632271
+  type: 'test'
+  ...
+# Subtest: an AI layout becomes a design: ends on faces join the centre lines, the grid is the coordinates used
+ok 111 - an AI layout becomes a design: ends on faces join the centre lines, the grid is the coordinates used
+  ---
+  duration_ms: 25.113043
+  type: 'test'
+  ...
+# Subtest: evenly spaced bars between two rails become one infill
+ok 112 - evenly spaced bars between two rails become one infill
+  ---
+  duration_ms: 4.670505
+  type: 'test'
+  ...
+# Subtest: the demo double gate: turned tubes keep their turn, the pickets of each leaf are one infill
+ok 113 - the demo double gate: turned tubes keep their turn, the pickets of each leaf are one infill
+  ---
+  duration_ms: 26.502689
+  type: 'test'
+  ...
+# Subtest: curved pieces, sloped sheets and what has no place in the builder
+ok 114 - curved pieces, sloped sheets and what has no place in the builder
+  ---
+  duration_ms: 3.685796
+  type: 'test'
+  ...
+# Subtest: a wall in the AI model becomes a builder wall, its face towards the work
+ok 115 - a wall in the AI model becomes a builder wall, its face towards the work
+  ---
+  duration_ms: 0.982284
+  type: 'test'
+  ...
+# Subtest: the design takes the material most pieces are made of, so their prices still match
+ok 116 - the design takes the material most pieces are made of, so their prices still match
+  ---
+  duration_ms: 0.708073
+  type: 'test'
+  ...
+# Subtest: the prompt carries the BOQ, the current layout and earlier changes, never more than asked
+ok 117 - the prompt carries the BOQ, the current layout and earlier changes, never more than asked
+  ---
+  duration_ms: 1.590922
+  type: 'test'
+  ...
+# Subtest: a new design has a description instead of a current layout
+ok 118 - a new design has a description instead of a current layout
+  ---
+  duration_ms: 0.353521
+  type: 'test'
+  ...
+# Subtest: the layout is found inside code fences and chatter
+ok 119 - the layout is found inside code fences and chatter
+  ---
+  duration_ms: 1.145921
+  type: 'test'
+  ...
+# Subtest: design history stops at the version that started the design
+ok 120 - design history stops at the version that started the design
+  ---
+  duration_ms: 0.237012
+  type: 'test'
+  ...
+# Subtest: model and BOQ agree within 3%, differences come first
+ok 121 - model and BOQ agree within 3%, differences come first
+  ---
+  duration_ms: 2.111525
+  type: 'test'
+  ...
+# Subtest: lines from the model are priced from the price list by name and catalog key
+ok 122 - lines from the model are priced from the price list by name and catalog key
+  ---
+  duration_ms: 0.888099
+  type: 'test'
+  ...
+# Subtest: the demo gate model matches the demo job BOQ
+ok 123 - the demo gate model matches the demo job BOQ
+  ---
+  duration_ms: 3.425119
+  type: 'test'
+  ...
+# Subtest: approving a changed model keeps the prices typed on its lines where the price list has none
+ok 124 - approving a changed model keeps the prices typed on its lines where the price list has none
+  ---
+  duration_ms: 4.496185
+  type: 'test'
+  ...
+# Subtest: round2 handles float noise
+ok 125 - round2 handles float noise
+  ---
+  duration_ms: 1.239125
+  type: 'test'
+  ...
+# Subtest: priceBreakdown applies overhead, margin and VAT in order
+ok 126 - priceBreakdown applies overhead, margin and VAT in order
+  ---
+  duration_ms: 0.36381
+  type: 'test'
+  ...
+# Subtest: priceBreakdown with zero markups equals cost + VAT
+ok 127 - priceBreakdown with zero markups equals cost + VAT
+  ---
+  duration_ms: 0.219941
+  type: 'test'
+  ...
+# Subtest: priceBreakdown rejects negative input
+ok 128 - priceBreakdown rejects negative input
+  ---
+  duration_ms: 0.693806
+  type: 'test'
+  ...
+# Subtest: a piece moves by whole mm, keeps its size, and a grid line is added where it lands
+ok 129 - a piece moves by whole mm, keeps its size, and a grid line is added where it lands
+  ---
+  duration_ms: 5.105458
+  type: 'test'
+  ...
+# Subtest: dragging snaps an end onto a grid line when it is near one; the arrows step line to line
+ok 130 - dragging snaps an end onto a grid line when it is near one; the arrows step line to line
+  ---
+  duration_ms: 0.73852
+  type: 'test'
+  ...
+# Subtest: an infill moves with its two members; a block and a plate move whole
+ok 131 - an infill moves with its two members; a block and a plate move whole
+  ---
+  duration_ms: 29.501841
+  type: 'test'
+  ...
+# Subtest: turning 90 degrees in a view, about the first point
+ok 132 - turning 90 degrees in a view, about the first point
+  ---
+  duration_ms: 7.448814
+  type: 'test'
+  ...
+# Subtest: a roof turned in plan keeps its slope pointing the turned way; stood up, it loses it
+ok 133 - a roof turned in plan keeps its slope pointing the turned way; stood up, it loses it
+  ---
+  duration_ms: 1.485325
+  type: 'test'
+  ...
+# Subtest: a member turns about its own axis: two ways for a rectangular tube, four for an angle
+ok 134 - a member turns about its own axis: two ways for a rectangular tube, four for an angle
+  ---
+  duration_ms: 1.677804
+  type: 'test'
+  ...
+# Subtest: a piece goes to the middle of the clear space between two others, face to face
+ok 135 - a piece goes to the middle of the clear space between two others, face to face
+  ---
+  duration_ms: 3.058212
+  type: 'test'
+  ...
+# Subtest: centring picks the axis the two stand apart on: a purlin between two beams in plan
+ok 136 - centring picks the axis the two stand apart on: a purlin between two beams in plan
+  ---
+  duration_ms: 1.613915
+  type: 'test'
+  ...
+# Subtest: snapping stretches a piece along its own line to the one it should reach, the other end staying put
+ok 137 - snapping stretches a piece along its own line to the one it should reach, the other end staying put
+  ---
+  duration_ms: 2.105563
+  type: 'test'
+  ...
+# Subtest: a rafter that stops short of the wall reaches its face
+ok 138 - a rafter that stops short of the wall reaches its face
+  ---
+  duration_ms: 1.615277
+  type: 'test'
+  ...
+# Subtest: pieces that run side by side slide until their faces touch
+ok 139 - pieces that run side by side slide until their faces touch
+  ---
+  duration_ms: 0.868292
+  type: 'test'
+  ...
+# Subtest: a move takes away the grid lines it left empty, so measurements stay clean
+ok 140 - a move takes away the grid lines it left empty, so measurements stay clean
+  ---
+  duration_ms: 0.724384
+  type: 'test'
+  ...
+# Subtest: a member turns to any angle about the end that stays, keeping its length
+ok 141 - a member turns to any angle about the end that stays, keeping its length
+  ---
+  duration_ms: 0.911923
+  type: 'test'
+  ...
+# Subtest: in plan a member turns the way the screen shows; a post stands about its foot
+ok 142 - in plan a member turns the way the screen shows; a post stands about its foot
+  ---
+  duration_ms: 0.538375
+  type: 'test'
+  ...
+# Subtest: a one-page PDF: every object where the cross-reference table says it is
+ok 143 - a one-page PDF: every object where the cross-reference table says it is
+  ---
+  duration_ms: 4.12718
+  type: 'test'
+  ...
+# Subtest: the image fills the page, keeping its proportions and centered
+ok 144 - the image fills the page, keeping its proportions and centered
+  ---
+  duration_ms: 2.770355
+  type: 'test'
+  ...
+# Subtest: strokes: a touch, a straight line, a scribble, a curve
+ok 145 - strokes: a touch, a straight line, a scribble, a curve
+  ---
+  duration_ms: 2.099472
+  type: 'test'
+  ...
+# Subtest: a scribble drifting along the line it covers is still a scribble
+ok 146 - a scribble drifting along the line it covers is still a scribble
+  ---
+  duration_ms: 0.28922
+  type: 'test'
+  ...
+# Subtest: almost level or plumb lines are made exactly so
+ok 147 - almost level or plumb lines are made exactly so
+  ---
+  duration_ms: 0.288099
+  type: 'test'
+  ...
+# Subtest: a coordinate snaps to a near line, or asks for a new one rounded to 10 mm
+ok 148 - a coordinate snaps to a near line, or asks for a new one rounded to 10 mm
+  ---
+  duration_ms: 0.259745
+  type: 'test'
+  ...
+# Subtest: a new grid line splits a bay and keeps every drawn part where it was
+ok 149 - a new grid line splits a bay and keeps every drawn part where it was
+  ---
+  duration_ms: 1.010829
+  type: 'test'
+  ...
+# Subtest: a pen line becomes two grid points, adding lines where it ends off the grid
+ok 150 - a pen line becomes two grid points, adding lines where it ends off the grid
+  ---
+  duration_ms: 0.49781
+  type: 'test'
+  ...
+# Subtest: a scribble erases the piece most of it covers
+ok 151 - a scribble erases the piece most of it covers
+  ---
+  duration_ms: 0.487551
+  type: 'test'
+  ...
+# Subtest: a finger scribble crossing a piece erases it, though few of its points are near it
+ok 152 - a finger scribble crossing a piece erases it, though few of its points are near it
+  ---
+  duration_ms: 0.319837
+  type: 'test'
+  ...
+# Subtest: a new request: book the visit, then wait for it
+ok 153 - a new request: book the visit, then wait for it
+  ---
+  duration_ms: 2.516
+  type: 'test'
+  ...
+# Subtest: after the visit: measurements, then the BOQ, then the quote and waiting for the client
+ok 154 - after the visit: measurements, then the BOQ, then the quote and waiting for the client
+  ---
+  duration_ms: 0.468666
+  type: 'test'
+  ...
+# Subtest: approved: order materials, set the date, start, hand over
+ok 155 - approved: order materials, set the date, start, hand over
+  ---
+  duration_ms: 0.341879
+  type: 'test'
+  ...
+# Subtest: done: collect the balance, then close
+ok 156 - done: collect the balance, then close
+  ---
+  duration_ms: 0.422369
+  type: 'test'
+  ...
+# Subtest: steps tick themselves off from the data; optional steps never become "next"
+ok 157 - steps tick themselves off from the data; optional steps never become "next"
+  ---
+  duration_ms: 0.57844
+  type: 'test'
+  ...
+# Subtest: step neighbours run across phases
+ok 158 - step neighbours run across phases
+  ---
+  duration_ms: 0.222476
+  type: 'test'
+  ...
+# Subtest: today: open jobs by phase, things to do before things we wait for
+ok 159 - today: open jobs by phase, things to do before things we wait for
+  ---
+  duration_ms: 0.542363
+  type: 'test'
+  ...
+# Subtest: calendar events: visits of new requests and work dates of open jobs
+ok 160 - calendar events: visits of new requests and work dates of open jobs
+  ---
+  duration_ms: 16.891344
+  type: 'test'
+  ...
+# Subtest: a model has to be approved before the price; a change after approval asks again
+ok 161 - a model has to be approved before the price; a change after approval asks again
+  ---
+  duration_ms: 0.626249
+  type: 'test'
+  ...
+# Subtest: the drawing opens planning for fabrication; for service work it is optional
+ok 162 - the drawing opens planning for fabrication; for service work it is optional
+  ---
+  duration_ms: 0.643953
+  type: 'test'
+  ...
+# Subtest: sketch → design → layout → cut list → price lines → drawing → PDF
+ok 163 - sketch → design → layout → cut list → price lines → drawing → PDF
+  ---
+  duration_ms: 21.962036
+  type: 'test'
+  ...
+# Subtest: pen strokes drawn by eye become a measured frame that cuts
+ok 164 - pen strokes drawn by eye become a measured frame that cuts
+  ---
+  duration_ms: 2.136581
+  type: 'test'
+  ...
+# Subtest: blocks on a platform: the railing stands on the deck, the stairs arrive at it
+ok 165 - blocks on a platform: the railing stands on the deck, the stairs arrive at it
+  ---
+  duration_ms: 6.530329
+  type: 'test'
+  ...
+# Subtest: a hand sketch on the pad → measured → layout → cut list → saved and read back
+ok 166 - a hand sketch on the pad → measured → layout → cut list → saved and read back
+  ---
+  duration_ms: 1.823447
+  type: 'test'
+  ...
+# Subtest: orders group by supplier, profiles in whole bars, labor and own equipment skipped
+ok 167 - orders group by supplier, profiles in whole bars, labor and own equipment skipped
+  ---
+  duration_ms: 4.857855
+  type: 'test'
+  ...
+# Subtest: pieces longer than a bar are called out
+ok 168 - pieces longer than a bar are called out
+  ---
+  duration_ms: 0.533948
+  type: 'test'
+  ...
+# Subtest: supplier message has the lines and no client details
+ok 169 - supplier message has the lines and no client details
+  ---
+  duration_ms: 1.17773
+  type: 'test'
+  ...
+# Subtest: planCuts packs longest first and loses the kerf between pieces
+ok 170 - planCuts packs longest first and loses the kerf between pieces
+  ---
+  duration_ms: 1.553973
+  type: 'test'
+  ...
+# Subtest: planCuts: kerf can push a piece to the next bar
+ok 171 - planCuts: kerf can push a piece to the next bar
+  ---
+  duration_ms: 0.2144
+  type: 'test'
+  ...
+# Subtest: planCuts flags pieces longer than a bar
+ok 172 - planCuts flags pieces longer than a bar
+  ---
+  duration_ms: 0.220492
+  type: 'test'
+  ...
+# Subtest: line classification
+ok 173 - line classification
+  ---
+  duration_ms: 0.206045
+  type: 'test'
+  ...
+# Subtest: demo gate: cut list, bars bought, weight and price
+ok 174 - demo gate: cut list, bars bought, weight and price
+  ---
+  duration_ms: 0.711319
+  type: 'test'
+  ...
+# Subtest: lines without a library element are grouped by description
+ok 175 - lines without a library element are grouped by description
+  ---
+  duration_ms: 0.308446
+  type: 'test'
+  ...
+# Subtest: empty job costs nothing
+ok 176 - empty job costs nothing
+  ---
+  duration_ms: 0.246801
+  type: 'test'
+  ...
+# Subtest: snapshot shows scope and price, hides costs and hours
+ok 177 - snapshot shows scope and price, hides costs and hours
+  ---
+  duration_ms: 3.380815
+  type: 'test'
+  ...
+# Subtest: effective status
+ok 178 - effective status
+  ---
+  duration_ms: 0.233446
+  type: 'test'
+  ...
+# Subtest: section axes: rails face up, posts face X
+ok 179 - section axes: rails face up, posts face X
+  ---
+  duration_ms: 2.421693
+  type: 'test'
+  ...
+# Subtest: arc through three points: a half circle
+ok 180 - arc through three points: a half circle
+  ---
+  duration_ms: 0.777472
+  type: 'test'
+  ...
+# Subtest: repeat spreads pickets evenly between the stiles
+ok 181 - repeat spreads pickets evenly between the stiles
+  ---
+  duration_ms: 1.53114
+  type: 'test'
+  ...
+# Subtest: pickets trimmed to an arch stop at its underside
+ok 182 - pickets trimmed to an arch stop at its underside
+  ---
+  duration_ms: 2.611038
+  type: 'test'
+  ...
+# Subtest: trim to a straight rail stops at its face
+ok 183 - trim to a straight rail stops at its face
+  ---
+  duration_ms: 0.500024
+  type: 'test'
+  ...
+# Subtest: bad items are dropped with warnings, not fatal
+ok 184 - bad items are dropped with warnings, not fatal
+  ---
+  duration_ms: 0.54604
+  type: 'test'
+  ...
+# Subtest: cut list groups identical pieces under one mark, named like the price list
+ok 185 - cut list groups identical pieces under one mark, named like the price list
+  ---
+  duration_ms: 13.710352
+  type: 'test'
+  ...
+# Subtest: section names match catalog item names
+ok 186 - section names match catalog item names
+  ---
+  duration_ms: 4.212419
+  type: 'test'
+  ...
+# Subtest: dimensions are measured from the geometry; a label is only a name
+ok 187 - dimensions are measured from the geometry; a label is only a name
+  ---
+  duration_ms: 1.614175
+  type: 'test'
+  ...
+# Subtest: a measurement between two posts follows them when the gate gets wider
+ok 188 - a measurement between two posts follows them when the gate gets wider
+  ---
+  duration_ms: 1.497417
+  type: 'test'
+  ...
+# Subtest: a measurement between parts that do not exist is dropped with a warning
+ok 189 - a measurement between parts that do not exist is dropped with a warning
+  ---
+  duration_ms: 0.361927
+  type: 'test'
+  ...
+# Subtest: roofing sheets: unique keys, names with the tint, a tint they come in
+ok 190 - roofing sheets: unique keys, names with the tint, a tint they come in
+  ---
+  duration_ms: 1.572327
+  type: 'test'
+  ...
+# Subtest: how many sheets cover a width, by the width each one covers
+ok 191 - how many sheets cover a width, by the width each one covers
+  ---
+  duration_ms: 0.317864
+  type: 'test'
+  ...
+# Subtest: purlins: the widest gap against the maker’s span, end spans stricter
+ok 192 - purlins: the widest gap against the maker’s span, end spans stricter
+  ---
+  duration_ms: 1.216763
+  type: 'test'
+  ...
+# Subtest: every sheet is in the catalog, priced per m², under plates
+ok 193 - every sheet is in the catalog, priced per m², under plates
+  ---
+  duration_ms: 9.878924
+  type: 'test'
+  ...
+# Subtest: a wobbly level stroke becomes level; a slanted one stays slanted
+ok 194 - a wobbly level stroke becomes level; a slanted one stays slanted
+  ---
+  duration_ms: 2.478189
+  type: 'test'
+  ...
+# Subtest: ends drawn near what is already there line up with it
+ok 195 - ends drawn near what is already there line up with it
+  ---
+  duration_ms: 0.784575
+  type: 'test'
+  ...
+# Subtest: a tap-sized or repeated line adds nothing
+ok 196 - a tap-sized or repeated line adds nothing
+  ---
+  duration_ms: 0.305701
+  type: 'test'
+  ...
+# Subtest: a scribble removes the line it covers
+ok 197 - a scribble removes the line it covers
+  ---
+  duration_ms: 1.215811
+  type: 'test'
+  ...
+# Subtest: the drawing becomes a grid of guesses: lowest point on the ground, lines as members
+ok 198 - the drawing becomes a grid of guesses: lowest point on the ground, lines as members
+  ---
+  duration_ms: 3.448923
+  type: 'test'
+  ...
+# Subtest: sizes are rounded; a single post still gets a grid; a busy drawing stays within 40 bays
+ok 199 - sizes are rounded; a single post still gets a grid; a busy drawing stays within 40 bays
+  ---
+  duration_ms: 2.378583
+  type: 'test'
+  ...
+# Subtest: advancing from each stage walks the whole line in order
+ok 200 - advancing from each stage walks the whole line in order
+  ---
+  duration_ms: 2.073012
+  type: 'test'
+  ...
+# Subtest: every stage with a next step has a button label, and closed ones have neither
+ok 201 - every stage with a next step has a button label, and closed ones have neither
+  ---
+  duration_ms: 0.270024
+  type: 'test'
+  ...
+# Subtest: stageIndex and isOpen
+ok 202 - stageIndex and isOpen
+  ---
+  duration_ms: 0.224029
+  type: 'test'
+  ...
+# Subtest: rectangular tube 60/40/2 ≈ 3.01 kg/m
+ok 203 - rectangular tube 60/40/2 ≈ 3.01 kg/m
+  ---
+  duration_ms: 0.960635
+  type: 'test'
+  ...
+# Subtest: square tube 80/80/3 ≈ 7.25 kg/m
+ok 204 - square tube 80/80/3 ≈ 7.25 kg/m
+  ---
+  duration_ms: 0.147856
+  type: 'test'
+  ...
+# Subtest: round tube, angle, flat, bar, plate
+ok 205 - round tube, angle, flat, bar, plate
+  ---
+  duration_ms: 0.275154
+  type: 'test'
+  ...
+# Subtest: a pergola: purlins sag about as a beam between its two beams, the wind lifts each post by its share
+ok 206 - a pergola: purlins sag about as a beam between its two beams, the wind lifts each post by its share
+  ---
+  duration_ms: 53.069297
+  type: 'test'
+  ...
+# Subtest: purlins too weak for their span fail, with a size that holds
+ok 207 - purlins too weak for their span fail, with a size that holds
+  ---
+  duration_ms: 24.013781
+  type: 'test'
+  ...
+# Subtest: a post alone in the wind: its base holds the textbook moment
+ok 208 - a post alone in the wind: its base holds the textbook moment
+  ---
+  duration_ms: 2.547769
+  type: 'test'
+  ...
+# Subtest: a piece joined to nothing is listed, not checked
+ok 209 - a piece joined to nothing is listed, not checked
+  ---
+  duration_ms: 1.825891
+  type: 'test'
+  ...
+# Subtest: gate posts carry their leaves: weight on the hinges and the wind on the leaf
+ok 210 - gate posts carry their leaves: weight on the hinges and the wind on the leaf
+  ---
+  duration_ms: 7.910597
+  type: 'test'
+  ...
+# Subtest: a lean-to holds on the house wall; without the wall its rafters hang off the beam
+ok 211 - a lean-to holds on the house wall; without the wall its rafters hang off the beam
+  ---
+  duration_ms: 32.139639
+  type: 'test'
+  ...
+# Subtest: a canopy hanging on the wall alone stands only when its anchors are fixed
+ok 212 - a canopy hanging on the wall alone stands only when its anchors are fixed
+  ---
+  duration_ms: 6.137115
+  type: 'test'
+  ...
+# Subtest: a pinch keeps the point between the fingers under them
+ok 213 - a pinch keeps the point between the fingers under them
+  ---
+  duration_ms: 1.501605
+  type: 'test'
+  ...
+# Subtest: a pinch off-center zooms about the fingers, then the fingers drag the view along
+ok 214 - a pinch off-center zooms about the fingers, then the fingers drag the view along
+  ---
+  duration_ms: 0.270104
+  type: 'test'
+  ...
+# Subtest: the view never leaves the drawing and the zoom stays in range
+ok 215 - the view never leaves the drawing and the zoom stays in range
+  ---
+  duration_ms: 1.121445
+  type: 'test'
+  ...
+# Subtest: the wheel zooms about the cursor
+ok 216 - the wheel zooms about the cursor
+  ---
+  duration_ms: 0.368007
+  type: 'test'
+  ...
+# Subtest: speech is brought down to 16,000 samples a second by averaging
+ok 217 - speech is brought down to 16,000 samples a second by averaging
+  ---
+  duration_ms: 10.787411
+  type: 'test'
+  ...
+# Subtest: a WAV file: the header a player expects, then 16-bit samples
+ok 218 - a WAV file: the header a player expects, then 16-bit samples
+  ---
+  duration_ms: 1.344572
+  type: 'test'
+  ...
+1..218
+# tests 218
+# suites 0
+# pass 218
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 13252.195788
+exit 0

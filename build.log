@@ -1,0 +1,23 @@
+
+> getz-ve-afar@0.1.0 build
+> tsc -p tsconfig.json --noEmit && node --no-warnings scripts/build-3d-prototype.ts && vite build
+
+public/3d/index.html: 160 KB
+[36mvite v7.3.8 [32mbuilding client environment for production...[36m[39m
+transforming...
+[32m✓[39m 114 modules transformed.
+rendering chunks...
+computing gzip size...
+[2mdist/[22m[32mindex.html                       [39m[1m[2m  1.25 kB[22m[1m[22m[2m │ gzip:   0.58 kB[22m
+[2mdist/[22m[2massets/[22m[35mindex-BQyB8A0T.css        [39m[1m[2m 37.03 kB[22m[1m[22m[2m │ gzip:   7.58 kB[22m
+[2mdist/[22m[2massets/[22m[36mcore-BEcExY-e.js          [39m[1m[2m  0.13 kB[22m[1m[22m[2m │ gzip:   0.13 kB[22m
+[2mdist/[22m[2massets/[22m[36mClientModel-zX0mEa-3.js   [39m[1m[2m  0.70 kB[22m[1m[22m[2m │ gzip:   0.48 kB[22m
+[2mdist/[22m[2massets/[22m[36mDrawingStep-DBfWvfsz.js   [39m[1m[2m  4.64 kB[22m[1m[22m[2m │ gzip:   1.97 kB[22m
+[2mdist/[22m[2massets/[22m[36mModelView-DGFz2pLY.js     [39m[1m[2m  5.79 kB[22m[1m[22m[2m │ gzip:   2.38 kB[22m
+[2mdist/[22m[2massets/[22m[36mModelDrawing-CJjaWljT.js  [39m[1m[2m 14.68 kB[22m[1m[22m[2m │ gzip:   5.73 kB[22m
+[2mdist/[22m[2massets/[22m[36mshare-DQnSiD6z.js         [39m[1m[2m 19.58 kB[22m[1m[22m[2m │ gzip:   8.67 kB[22m
+[2mdist/[22m[2massets/[22m[36mModelSection--3ZoR-Mg.js  [39m[1m[2m207.61 kB[22m[1m[22m[2m │ gzip:  72.37 kB[22m
+[2mdist/[22m[2massets/[22m[36mindex-BbQ4S_Ge.js         [39m[1m[2m430.90 kB[22m[1m[22m[2m │ gzip: 128.31 kB[22m
+[2mdist/[22m[2massets/[22m[36mviewer-DISuJz2X.js        [39m[1m[2m544.72 kB[22m[1m[22m[2m │ gzip: 141.40 kB[22m
+[32m✓ built in 2.79s[39m
+exit 0
