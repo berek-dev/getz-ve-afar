@@ -3,6 +3,7 @@ import { TodayPage } from './pages/TodayPage.tsx';
 import { JobsPage } from './pages/JobsPage.tsx';
 import { JobPage } from './pages/JobPage.tsx';
 import { NewJobPage } from './pages/NewJobPage.tsx';
+import { IdeasPage } from './pages/IdeasPage.tsx';
 import { CalendarPage } from './pages/CalendarPage.tsx';
 import { RunsBar } from './components/RunsBar.tsx';
 import { BusinessPage } from './pages/BusinessPage.tsx';
@@ -21,12 +22,13 @@ import { Toaster } from './components/Toast.tsx';
 
 /** Bottom bar: today's work, all jobs, a new request, the calendar, the business */
 type Tab = 'today' | 'jobs' | 'new' | 'calendar' | 'business';
-type Page = 'today' | 'jobs' | 'new' | 'calendar' | 'business' | 'money' | 'prices' | 'pricing';
+type Page = 'today' | 'jobs' | 'ideas' | 'new' | 'calendar' | 'business' | 'money' | 'prices' | 'pricing';
 type Route = { page: Page; jobId: number | null; step: StepId | null };
 
 const PAGE_TAB: Record<Page, Tab> = {
   today: 'today',
   jobs: 'jobs',
+  ideas: 'jobs',
   new: 'new',
   calendar: 'calendar',
   business: 'business',
@@ -114,6 +116,8 @@ export function App() {
             <TodayPage />
           ) : route.page === 'jobs' ? (
             <JobsPage />
+          ) : route.page === 'ideas' ? (
+            <IdeasPage />
           ) : route.page === 'new' ? (
             <NewJobPage />
           ) : route.page === 'calendar' ? (

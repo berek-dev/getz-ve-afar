@@ -160,7 +160,7 @@ export function registerMoney(app: App): void {
                   (SELECT q.total FROM quotes q WHERE q.job_id = j.id AND q.status = 'approved' ORDER BY q.version DESC LIMIT 1) AS due,
                   COALESCE((SELECT SUM(p.amount) FROM payments p WHERE p.job_id = j.id), 0) AS paid
              FROM jobs j LEFT JOIN clients cl ON cl.id = j.client_id
-            WHERE j.status IN ('approved', 'in_progress', 'done')`,
+            WHERE j.status IN ('approved', 'in_progress', 'done') AND j.idea = 0`,
         )
         .all<{ id: number; due: number | null; paid: number }>(),
     ]);

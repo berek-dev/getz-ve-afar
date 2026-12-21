@@ -159,6 +159,10 @@ export interface Job {
   site_notes?: string | null;
   /** Day the materials were ordered */
   ordered_at?: string | null;
+  /** 1: an idea, a model to show possible customers with no client yet (off the job lists, src/pages/IdeasPage.tsx) */
+  idea?: number;
+  /** An idea shared as a link: /m/<token> shows its 3D model */
+  share_token?: string | null;
   created_at: string;
   updated_at: string;
   // What the job's steps look at (src/core/phases.ts), sent with every job

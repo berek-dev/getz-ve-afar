@@ -16,6 +16,7 @@ import { Mark, actionMeta, phaseNumber, phaseTitle } from '../components/ui.tsx'
 import { EditJobSheet, StepBody, stepSummary } from '../components/JobSteps.tsx';
 import type { JobCtx } from '../components/JobSteps.tsx';
 import { wazeLink } from './CalendarPage.tsx';
+import { IdeaScreen } from '../components/IdeaScreen.tsx';
 
 /** One job: the overview of its four phases, or one of its steps (#/jobs/9/boq). */
 export function JobPage({ jobId, step }: { jobId: number; step: StepId | null }) {
@@ -77,6 +78,8 @@ export function JobPage({ jobId, step }: { jobId: number; step: StepId | null })
     },
   };
 
+  // An idea is its model, whatever step the link names
+  if (job.idea === 1) return <IdeaScreen ctx={ctx} />;
   return step ? <StepScreen ctx={ctx} step={step} /> : <Overview ctx={ctx} />;
 }
 

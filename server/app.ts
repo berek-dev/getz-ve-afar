@@ -15,6 +15,7 @@ import { registerTemplates, templateLines } from './routes/templates.ts';
 import { registerAi } from './routes/ai.ts';
 import { registerModel } from './routes/model.ts';
 import { registerJobCopy } from './routes/jobCopy.ts';
+import { registerIdeas } from './routes/ideas.ts';
 import { ITEM_SELECT, JOB_SELECT, insertItems, touchJob, withQuoteStatus } from './sql.ts';
 import {
   SESSION_COOKIE,
@@ -183,8 +184,12 @@ app.post('/clients', async (c) => {
 });
 
 // --- Jobs
+// Jobs, or with ?ideas=1 the ideas (models with no client, src: IdeasPage); each list leaves the other out
 app.get('/jobs', async (c) => {
-  const { results } = await c.env.DB.prepare(`${JOB_SELECT} ORDER BY j.updated_at DESC LIMIT 200`).all<{ quote_status: unknown }>();
+  const ideas = c.req.query('ideas') === '1' ? 1 : 0;
+  const { results } = await c.env.DB.prepare(`${JOB_SELECT} WHERE j.idea = ? ORDER BY j.updated_at DESC LIMIT 200`)
+    .bind(ideas)
+    .all<{ quote_status: unknown }>();
   return c.json(results.map(withQuoteStatus));
 });
 
@@ -268,7 +273,15 @@ app.post('/jobs', async (c) => {
     site_address?: string;
     description?: string;
     template_id?: number | null;
+    idea?: boolean;
   }>();
+  if (body.idea === true) {
+    // An idea: a model to show around, with no client (src: IdeasPage)
+    const row = await c.env.DB.prepare(`INSERT INTO jobs (title, kind, description, idea) VALUES (?, 'fabrication', ?, 1) RETURNING *`)
+      .bind(body.title?.trim().slice(0, 120) || 'רעיון חדש', body.description?.trim() || null)
+      .first();
+    return c.json(row, 201);
+  }
   const title = body.title?.trim();
   const phone = normalizePhone(body.client_phone);
   if (phone === 'invalid') return c.json({ error: 'invalid phone' }, 400);
@@ -401,3 +414,4 @@ registerTemplates(app);
 registerAi(app);
 registerModel(app);
 registerJobCopy(app);
+registerIdeas(app);

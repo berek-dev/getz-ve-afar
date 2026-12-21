@@ -131,12 +131,19 @@ export const api = {
     request<Settings>('/settings', { method: 'PUT', body: JSON.stringify(patch) }),
   jobs: () => request<Job[]>('/jobs'),
   createJob: (job: NewJob) => request<Job>('/jobs', { method: 'POST', body: JSON.stringify(job) }),
+  /** Ideas: models with no client (they stay off `jobs`) */
+  ideas: () => request<Job[]>('/jobs?ideas=1'),
+  createIdea: (title?: string) => request<Job>('/jobs', { method: 'POST', body: JSON.stringify({ idea: true, title }) }),
+  shareIdea: (id: number) => request<{ token: string }>(`/jobs/${id}/share`, { method: 'POST' }),
+  stopSharing: (id: number) => request<{ ok: true }>(`/jobs/${id}/share`, { method: 'DELETE' }),
+  publicModel: (token: string) => request<PublicModel>(`/public/models/${encodeURIComponent(token)}`),
   setJobStatus: (id: number, status: JobStatus) =>
     request<Job>(`/jobs/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status }) }),
   job: (id: number) => request<JobDetail>(`/jobs/${id}`),
   updateJob: (id: number, job: NewJob) => request<Job>(`/jobs/${id}`, { method: 'PATCH', body: JSON.stringify(job) }),
   deleteJob: (id: number) => request<{ ok: true }>(`/jobs/${id}`, { method: 'DELETE' }),
-  copyJob: (id: number) => request<{ id: number }>(`/jobs/${id}/copy`, { method: 'POST' }),
+  /** A copy: as it is, or an idea made into a job (with its customer), or a job's model kept as an idea */
+  copyJob: (id: number, as?: CopyAs) => request<{ id: number; idea: boolean }>(`/jobs/${id}/copy`, { method: 'POST', body: JSON.stringify(as ?? {}) }),
   createElement: (el: ElementDraft) => request<Element>('/elements', { method: 'POST', body: JSON.stringify(el) }),
   updateElement: (id: number, el: ElementDraft) =>
     request<Element>(`/elements/${id}`, { method: 'PATCH', body: JSON.stringify(el) }),
@@ -300,6 +307,20 @@ export interface FinanceMonth {
   expenses: Expense[];
   totals: { income: number; expenses: number; expensesVat: number };
   open: OpenBalance[];
+}
+
+/** How a copy changes kind: an idea into a job with the customer typed for it, or a job's model into an idea */
+export type CopyAs =
+  | { as: 'job'; title?: string; client_name?: string; client_phone?: string; site_address?: string }
+  | { as: 'idea'; title?: string };
+
+/** What the link to a shared idea shows (no login) */
+export interface PublicModel {
+  title: string;
+  description: string | null;
+  business: { name: string; phone: string | null };
+  model: unknown;
+  updated_at: string | null;
 }
 
 export interface PublicQuote {

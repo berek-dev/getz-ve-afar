@@ -34,8 +34,8 @@ export default function ModelSection({
 }: {
   job: JobDetail;
   businessName: string;
-  /** After approval: reload the job (its lines changed) and move on */
-  onApproved: () => Promise<void>;
+  /** After approval: reload the job (its lines changed) and move on. An idea has no approval: nothing is built yet */
+  onApproved: (() => Promise<void>) | null;
   onModelChange: (m: { versions: number; latestId: number | null }) => void;
 }) {
   const [model, setModel] = useState<JobModel | null>(null);
@@ -131,7 +131,7 @@ export default function ModelSection({
           model={model}
           businessName={businessName}
           onSaved={apply}
-          after={ok && cut ? <ApproveBar job={job} latestId={model.history[0]?.id ?? null} onApproved={onApproved} /> : null}
+          after={ok && cut && onApproved ? <ApproveBar job={job} latestId={model.history[0]?.id ?? null} onApproved={onApproved} /> : null}
         />
       </div>
     );
@@ -155,7 +155,7 @@ export default function ModelSection({
             {ok.scene.finish?.name ? `, ${ok.scene.finish.name}` : ''}
           </p>
           {warnings.length > 0 && <p className="mt-2 rounded-md border border-accent/60 p-2.5 text-sm">לבדוק: {warnings.slice(0, 3).join('; ')}</p>}
-          <ApproveBar job={job} latestId={model.history[0]?.id ?? null} onApproved={onApproved} />
+          {onApproved && <ApproveBar job={job} latestId={model.history[0]?.id ?? null} onApproved={onApproved} />}
         </>
       ) : (
         <div className="plate rounded-md px-5 py-6 text-center">
