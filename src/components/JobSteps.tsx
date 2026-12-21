@@ -442,6 +442,30 @@ export function EditJobSheet({ ctx, open, onClose }: { ctx: JobCtx; open: boolea
             <Icon name="copy" size={20} />
             {copying ? 'משכפל...' : 'שכפל עבודה'}
           </button>
+          {(job.model_versions ?? 0) > 0 && (
+            <button
+              type="button"
+              disabled={copying}
+              onClick={async () => {
+                setCopying(true);
+                try {
+                  // Only the title and the model go: nothing of the client's
+                  const { id } = await api.copyJob(job.id, { as: 'idea' });
+                  toast('נשמר ברעיונות, בלי פרטי הלקוח');
+                  onClose();
+                  window.location.hash = `#/jobs/${id}/model`;
+                } catch (e) {
+                  toast(errorMessage(e));
+                } finally {
+                  setCopying(false);
+                }
+              }}
+              className="btn-secondary min-h-12 w-full disabled:opacity-50"
+            >
+              <Icon name="cube" size={20} />
+              שמור את ההדמיה כרעיון להצגה
+            </button>
+          )}
           <button
             type="button"
             onClick={async () => {

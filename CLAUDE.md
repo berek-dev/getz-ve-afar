@@ -8,7 +8,7 @@ Private internal tool for "גץ ועפר" (Yaal Hagai's metalwork/welding busine
 - DB: Cloudflare D1. Schema changes = new numbered file in `migrations/` (never edit applied migrations).
 - Auth: one app password (PBKDF2 hash in secret `APP_PASSWORD_HASH`) → HMAC-signed session cookie (`SESSION_SECRET`),
   see `server/auth.ts`; failed logins throttled per IP in D1. Public routes: `/api/health`, `/api/auth/*`,
-  `/api/public/*`, and the client quote page `/q/:token`.
+  `/api/public/*`, the client quote page `/q/:token` and a shared idea's page `/m/:token`.
 - No service that needs a credit card (so no R2, no Zero Trust/Access). Photos go to Workers KV (M2).
 
 ## Dictation
@@ -32,6 +32,14 @@ to two minutes) and `POST /api/ai/transcribe` has Gemini write it out when Yaal 
 - A job is four phases of numbered steps (`src/core/phases.ts`): פנייה, תכנון והצעה, ביצוע, תשלום וסגירה. Steps tick
   themselves off from the job's data; `nextAction` says what to do next. Each step is its own screen, `#/jobs/:id/:step`,
   built in `src/components/JobSteps.tsx` from the existing sections. New features go into a step, not a new tab.
+- Ideas ("רעיונות", `#/ideas`, `IdeasPage.tsx`; from עבודות and from ＋): 3D models to show possible customers, with
+  no client. An idea is a job with `idea = 1` (migration 0011), so it has the whole model step (builder, AI, PDF,
+  strength), but `GET /jobs` leaves ideas out (and `?ideas=1` lists only them): no phase, day, calendar or money.
+  Its screen (`IdeaScreen.tsx`) is the model step without approval, plus: a link (`share_token`, `/m/<token>`,
+  `ModelPublicPage.tsx`: the newest version in 3D with the business's name and phone, no prices; it can be
+  stopped), "פתח ממנו עבודה" (`POST /jobs/:id/copy` with `as: 'job'`: a new job with the model and the customer's
+  details; the idea stays), copy and delete. A job's model can be kept as an idea ("שמור את ההדמיה כרעיון להצגה",
+  `as: 'idea'`): only the title and the model versions, nothing of the client's.
 - Planning: שרטוט והדמיה (required for fabrication, optional otherwise) → מחיר וכתב כמויות → לוח זמנים → הצעת מחיר.
   Execution: שרטוט ייצור → הזמנת חומרים → חיתוך → ייצור והתקנה → מסירה. One short line of text per screen; details go behind a tap.
 - Look "shop sheet": light, IBM Plex Sans Hebrew only, one orange (`accent`) for the main action of a screen, hairline

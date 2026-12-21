@@ -97,6 +97,15 @@ export function JobsPage() {
     <div>
       <PageHeader title="עבודות" />
 
+      <a href="#/ideas" className="plate mb-4 flex min-h-14 items-center gap-3 rounded-md px-3.5 py-2 active:bg-sunken">
+        <Icon name="cube" size={22} className="shrink-0 text-muted" />
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold">רעיונות</span>
+          <span className="block truncate text-[0.85rem] text-muted">הדמיות להראות ללקוחות, בלי לקוח</span>
+        </span>
+        <Icon name="forward" size={18} className="shrink-0 text-faint" />
+      </a>
+
       <div className="flex gap-2">
         <label className="relative min-w-0 flex-1">
           <span className="sr-only">חיפוש</span>
